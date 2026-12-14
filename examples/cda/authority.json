@@ -1,0 +1,57 @@
+{
+  "name": "F1 权威城市面板",
+  "data_layer": "D1",
+  "access_tier": "A0",
+  "synthetic": true,
+  "grain": "panel",
+  "key_spec": {
+    "key_fields": [
+      "city_id",
+      "year"
+    ]
+  },
+  "columns_meta": {
+    "city_id": {
+      "definition": "虚构城市稳定 ID",
+      "unit": null,
+      "aliases": [
+        "城市代码"
+      ],
+      "review_status": "confirmed"
+    },
+    "year": {
+      "definition": "观测年份",
+      "unit": "年",
+      "aliases": [
+        "面板年份"
+      ],
+      "review_status": "confirmed"
+    },
+    "gdp": {
+      "definition": "名义地区生产总值，按当年价格计",
+      "unit": "亿元",
+      "aliases": [
+        "地区生产总值",
+        "GDP"
+      ],
+      "review_status": "confirmed"
+    },
+    "population": {
+      "definition": "年末常住人口",
+      "unit": "万人",
+      "aliases": [
+        "人口"
+      ],
+      "review_status": "confirmed"
+    },
+    "policy_year": {
+      "definition": "政策实施年份",
+      "unit": "年",
+      "aliases": [
+        "政策年份"
+      ],
+      "review_status": "confirmed"
+    }
+  },
+  "source_note": "规范 fixtures_spec.md 的确定性 F1 authority 虚构样本。"
+}

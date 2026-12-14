@@ -1,0 +1,24 @@
+:root{font-family:"Noto Sans SC","Microsoft YaHei",Inter,system-ui,sans-serif;color:#132822;background:#f5f7f4;font-synthesis:none;color-scheme:light}
+*{box-sizing:border-box}body{margin:0}button,input,select,textarea{font:inherit}button{cursor:pointer}
+.shell{min-height:100vh;display:grid;grid-template-columns:230px minmax(0,1fr)}
+aside{background:#17352d;color:#e7f0ea;padding:32px 24px;display:flex;gap:18px;flex-direction:column}
+.brand{font-size:30px;letter-spacing:-.04em}.connection{font-size:.85rem;margin:0 0 18px;color:#b6cfc0}.lamp{display:inline-block;width:.55em;height:.55em;border-radius:50%;background:#a1dfaa;margin-right:6px}
+nav{display:grid;gap:9px}nav button,.settings{text-align:left;background:transparent;color:inherit;border:1px solid transparent}
+nav button[aria-current]{background:#285344;border-color:#567765;font-weight:700}.settings{margin-top:auto;border-color:#5b7d6d}
+main{max-width:1010px;width:100%;padding:34px 45px 56px;margin:0 auto;outline:none}.heading{display:flex;align-items:center;justify-content:space-between;gap:20px;margin-bottom:20px}
+h1{font-size:clamp(1.65rem,4vw,2.4rem);letter-spacing:-.04em;margin:0}h2{margin:0 0 18px;font-size:1.19rem}h3{margin-top:0}
+.profile{background:#e4efe3;color:#244b35;padding:7px 12px;border-radius:999px;font-weight:650;font-size:.87rem}
+.panel{background:white;border:1px solid #dce4df;border-radius:14px;padding:24px;margin-bottom:17px;box-shadow:0 3px 9px #163a2410}.settingsPanel{background:#edf3ed}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:14px}.actions,.inline{display:flex;align-items:end;gap:10px;flex-wrap:wrap}.inline .field{flex:1;margin:0}.inline{margin-bottom:18px}
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:14px;font-size:.89rem;font-weight:650;min-width:0}
+input,select,textarea,button{border:1px solid #adbbb1;border-radius:7px;padding:9px 12px;background:#fff;color:#132822}input,select,textarea{width:100%;min-height:41px}textarea{min-height:85px}
+button{min-height:40px;font-weight:650}button:not(:disabled):hover{border-color:#206154}button:disabled{opacity:.5;cursor:not-allowed}.primary{background:#12614b;color:#fff;border-color:#12614b}
+:focus-visible{outline:3px solid #e8a13d;outline-offset:3px}.notice{min-height:1.45rem;margin:6px 0 14px;color:#236345}.danger{color:#a83230}
+small,.muted{color:#52645b}small{display:block;margin-top:12px}.preview{margin-top:21px;border-top:1px solid #dce4df;padding-top:18px}
+table{width:100%;border-collapse:collapse;font-size:.91rem;margin:12px 0}th,td{padding:10px;text-align:left;border-bottom:1px solid #e1e8e3}th{background:#edf3ed}
+code,pre{font-family:"IBM Plex Mono",Consolas,monospace;overflow-wrap:anywhere}pre{background:#edf3ed;padding:13px;border-radius:6px;white-space:pre-wrap}.textButton{background:transparent;border:0;text-align:left;color:#0d604c;padding:0}
+.skip{position:absolute;left:-1000px}.skip:focus{left:8px;top:8px;z-index:5;background:white;padding:10px}
+@media(max-width:720px){.shell{display:block}aside{padding:16px;gap:10px}.brand{font-size:24px}.connection{margin:0}nav{display:flex;flex-wrap:wrap}.settings{align-self:start}main{padding:22px 14px}.panel{padding:17px}table{display:block;overflow:auto}}
+
+.toggle{display:flex;gap:8px;align-items:center;margin:0 0 14px}.toggle input{width:auto;min-height:0}
+.cda-select{width:auto;min-height:auto}

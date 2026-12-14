@@ -1,0 +1,7 @@
+.research textarea { font-family: ui-monospace, monospace; }
+.research pre { max-height: 24rem; overflow: auto; }
+.research details { margin-block: 0.8rem; }
+.research code { overflow-wrap: anywhere; }
+.research-scroll { overflow: auto; max-height: 22rem; }
+.research-scroll th { position: sticky; top: 0; background: white; }
+.research-scroll td { white-space: pre; }

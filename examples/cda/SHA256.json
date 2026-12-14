@@ -1,0 +1,16 @@
+{
+  "sha256": {
+    "authority.csv": "26079d0dbcaef98da67d5c987bbaab854ce6a6a4c52b60f8c73afb1ae2a80881",
+    "authority.json": "0a56a5516cc086b2cfeb6c3b606a19eb8eeeab9dc33b9a1f17a3701c28a73289",
+    "external.csv": "3a4212387e1123b3212f4e41be98a792b1980e255fdccb1f8a5633f6fed010b2",
+    "external.json": "41594e56a3272aa55280bb841c34a42dfaf6f742f20cb82faebad61de443eb16"
+  },
+  "tests": [
+    "CA-01",
+    "CA-02",
+    "CA-03",
+    "CA-04"
+  ],
+  "seed": null,
+  "generator": "tools/build_f1_cda.py"
+}

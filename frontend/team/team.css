@@ -1,0 +1,8 @@
+.team fieldset {border:0;margin:0;padding:0;min-width:0}
+.team article {padding:14px 0;border-top:1px solid #dce4ea;overflow-wrap:anywhere}
+.team label {display:grid;gap:6px;margin:10px 0;flex:1;min-width:140px}
+.team pre {white-space:pre-wrap;overflow-wrap:anywhere;max-height:360px;overflow:auto}
+.team summary {cursor:pointer;padding:12px 0}
+.team .actions {align-items:end;flex-wrap:wrap}
+.team textarea {width:100%;font:14px monospace}
+.team p {font-size:14px;line-height:1.65}

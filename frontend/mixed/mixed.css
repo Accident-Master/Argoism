@@ -1,0 +1,22 @@
+.mix { overflow-wrap:anywhere; line-height:1.55 }
+.mix .panel,.mix-card { display:grid; gap:14px; grid-template-columns:minmax(0,1fr); align-items:start }
+.mix :is(h2,h3,p,blockquote) { margin:0 }
+.mix .mix-card { padding:18px; background:#f8faf7; border:1px solid #d5e1d9; border-radius:12px }
+.mix-desk { display:grid; gap:16px; max-width:880px }
+.mix-grid { display:grid; gap:12px; grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr)) }
+.mix :is(input,select,textarea) { max-width:100%; min-width:0 }
+.mix textarea { min-height:150px }
+.mix .mix-check { display:flex; align-items:center; gap:8px; padding:6px }
+.mix-check input { width:18px; height:18px; min-height:0 }
+.mix summary { cursor:pointer; color:#15644d; font-weight:600 }
+.mix pre { max-height:300px; overflow:auto; white-space:pre-wrap }
+.mix .disputed { background:#fff1da }
+.mix td:last-child { min-width:135px }
+.mix audio { width:100%; max-width:440px }
+.mix-steps { margin:12px 0 }
+.mix-list { display:grid; gap:5px; max-height:240px; overflow:auto }
+.mix-list button { text-align:left }
+.mix blockquote { border-left:3px solid #26775b; padding:8px 14px; background:white }
+.mix-stat { background:#ecf4ef; border-radius:10px; padding:12px }
+.mix-stat strong { display:block; color:#155a46;font-size:1.35rem }
+.mix a { color:#135d47; font-weight:600 }

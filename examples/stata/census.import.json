@@ -1,0 +1,10 @@
+{
+  "name": "US Census Table E",
+  "data_layer": "D1",
+  "access_tier": "A0",
+  "synthetic": false,
+  "grain": "panel",
+  "source_note": "https://www2.census.gov/programs-surveys/decennial/2020/data/apportionment/apportionment-2020-tableE.pdf",
+  "key_spec": {"key_fields": ["area_id", "year"]},
+  "columns_meta": {"resident_population": {"unit": "人"}}
+}

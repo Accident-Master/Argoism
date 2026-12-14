@@ -1,0 +1,8 @@
+{"wave":1,"sample_id":1,"cohort":"X","value":10,"weight":1}
+{"wave":1,"sample_id":2,"cohort":"X","value":20,"weight":3}
+{"wave":1,"sample_id":3,"cohort":"Y","value":5,"weight":2}
+{"wave":1,"sample_id":4,"cohort":"Y","value":9,"weight":2}
+{"wave":2,"sample_id":1,"cohort":"X","value":20,"weight":1}
+{"wave":2,"sample_id":2,"cohort":"X","value":30,"weight":3}
+{"wave":2,"sample_id":3,"cohort":"Y","value":7,"weight":2}
+{"wave":2,"sample_id":4,"cohort":"Y","value":11,"weight":2}

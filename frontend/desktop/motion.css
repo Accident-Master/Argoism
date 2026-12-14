@@ -1,0 +1,70 @@
+/* Keep the text at its native scale as the preview frame opens and closes. */
+@media (prefers-reduced-motion:no-preference){
+  .v3 .sheet{view-transition-name:asset-preview}
+  :root:has(.v3 .sheet){--sheet-time:260ms;--sheet-radius:18px}
+  :root:has(.v3 .sheet.expanded){--sheet-time:340ms;--sheet-radius:0px}
+  ::view-transition-group(asset-preview){
+    z-index:1;overflow:clip;background:white;
+    animation-duration:var(--sheet-time);
+    animation-timing-function:cubic-bezier(.22,.75,.18,1);
+    border-radius:var(--sheet-radius);
+    box-shadow:0 15px 65px #16264924,0 1px 5px #16264912;
+  }
+  ::view-transition-image-pair(asset-preview){
+    overflow:clip;border-radius:inherit;isolation:isolate;
+  }
+  ::view-transition-old(asset-preview),::view-transition-new(asset-preview){
+    height:100%;width:100%;object-fit:none;object-position:left top;mix-blend-mode:normal;
+  }
+  /* Never blend two differently spaced sets of numbers on top of each other. */
+  ::view-transition-old(asset-preview){animation:none;opacity:0}
+  ::view-transition-new(asset-preview){animation:sheet-arrive 150ms ease-out both}
+  :root:has(.sheet.expanded)::view-transition-image-pair(asset-preview){
+    animation:sheet-corners var(--sheet-time) ease-out both;
+  }
+  :root:has(.sheet:not(.expanded))::view-transition-old(asset-preview){
+    animation:sheet-depart 155ms linear both;
+  }
+  :root:has(.sheet:not(.expanded))::view-transition-new(asset-preview){
+    animation:sheet-arrive 105ms 155ms ease-out forwards;opacity:0;
+  }
+  /* Use the workspace behind the card as a still backdrop in both directions. */
+  :root:has(.v3 .sheet)::view-transition-group(root){animation:none}
+  :root:has(.v3 .sheet)::view-transition-old(root),
+  :root:has(.v3 .sheet)::view-transition-new(root){animation:none;mix-blend-mode:normal}
+  :root:has(.sheet.expanded)::view-transition-new(root),
+  :root:has(.sheet:not(.expanded))::view-transition-old(root){opacity:0}
+  :root:has(.v3 .sheet)::view-transition{pointer-events:none}
+
+  .v3{--glide:cubic-bezier(.2,.75,.2,1)}
+  .v3 :is(.sidebar,.sheet-tools,.home-list,.actions,.review-actions,.asset-title,.crumb) button,
+  .v3 .quick,.v3 .locate{
+    transition:color 140ms,background-color 140ms,border-color 140ms,
+      box-shadow 180ms var(--glide),scale 140ms var(--glide);
+  }
+  .v3 :is(.sheet-tools,.review-actions,.actions,.asset-title) button:active:not(:disabled){
+    scale:.97;transition-duration:70ms;
+  }
+  .sheet-tools>button>svg,.home-list button>svg:last-child,.review-actions button>svg,
+  .sidebar nav button>svg:first-child,.quick>svg{transition:transform 180ms var(--glide),color 140ms}
+  .sheet-tools .pin-toggle:not([aria-pressed=true]) svg{transform:rotate(32deg)}
+  .sheet-tools>button:last-child:hover svg{transform:scale(1.13)}
+  .sheet-tools .pin-toggle[aria-pressed=true] svg{transform:rotate(0)}
+  .sheet-tools>button:hover,.home-list button:hover:not(:disabled){
+    box-shadow:0 3px 10px #2847780d;
+  }
+  .v3 :is(.home-list,.review-actions) button:hover:not(:disabled)>svg:last-child{transform:translateX(3px)}
+  .sidebar nav button:hover>svg:first-child,.quick:focus-within>svg{color:var(--blue)}
+  .sidebar nav button:hover>svg:first-child{transform:translateY(-1px)}
+  .sidebar nav button[aria-current]>svg:first-child{color:var(--blue)}
+  .sidebar .children,.sidebar .hits,.sidebar .space-menu{animation:reveal-menu 165ms var(--glide)}
+  .sidebar .space-menu{--entry-y:5px}
+  .sheet.expanded .columns>span{transition:background-color 110ms,color 110ms}
+  .sheet.expanded .line,.sheet.expanded .line>[data-pin]{transition:background-color 90ms}
+  .sheet .columns [data-pin] svg{animation:pin-settle 230ms var(--glide)}
+}
+@keyframes sheet-arrive{from{opacity:.68}to{opacity:1}}
+@keyframes sheet-depart{0%,60%{opacity:1}99.99%{opacity:.68}100%{opacity:0}}
+@keyframes sheet-corners{from{border-radius:18px}to{border-radius:0}}
+@keyframes reveal-menu{from{opacity:0;transform:translateY(var(--entry-y,-4px))}to{opacity:1;transform:none}}
+@keyframes pin-settle{from{opacity:.3;transform:translateY(-3px)}to{opacity:1;transform:none}}

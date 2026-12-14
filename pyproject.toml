@@ -1,0 +1,25 @@
+[project]
+name = "argoism"
+version = "0.1.0"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+  "alembic==1.20.1",
+  "defusedxml==0.7.1",
+  "dvc==3.67.1",
+  "fastapi==0.165.2",
+  "mcp==2.3.0",
+  "openpyxl==3.1.5",
+  "pyarrow==26.0.1",
+  "pydantic==2.14.4",
+  "python-multipart==0.0.34",
+  "pywin32==312; sys_platform == 'win32'",
+  "sqlalchemy==2.1.10",
+  "uvicorn==0.55.0",
+  "typer==0.29.3",
+]
+
+[dependency-groups]
+dev = ["psutil==7.2.2", "pytest==9.2.0", "requests==2.34.2"]
+
+[tool.uv]
+package = false
