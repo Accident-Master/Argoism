@@ -158,6 +158,18 @@ def build_mcp(api, *, stata=False, mixed=False, team=False):
             endpoint = "/stata/preview" if action == "preview" else "/stata/runs"
             return api.request("POST", endpoint, request.model_dump(mode="json"), idempotency_key)
 
+    if os.environ.get("ARGOISM_V1_MCP")=="1":
+        @server.tool(annotations=READ_ONLY)
+        def study_evidence(project: str) -> dict:
+            """Read approved project summary and results. No raw data."""
+            return api.request("GET","/studies/"+path_id(project))
+
+        @server.tool(annotations=WRITE)
+        def study_action(project: str, revision: str, action: Literal["suggest","start"],
+                         key: str, note: str="", items: list[str] | None=None) -> dict:
+            """Propose a plan or execute exactly the human-approved item list once."""
+            return api.request("POST","/studies/"+path_id(project),
+                               dict(action=action,revision=revision,note=note,items=items),key)
     if team:
         from argoism.team_tools import register
         register(server,api)

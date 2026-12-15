@@ -73,6 +73,7 @@ def collect(db, selection):
     known = {r[0] for r in db.execute("SELECT id FROM mixed_records")}
     objects = ids("snapshot_files","object_id") | ids("run_artifacts","object_id") | ids("workspace_checkpoints","code_bundle_ref")
     for record in rows["mixed_records"]:
+        require(not record["kind"].startswith("v1_"),"V1 study projects are personal only")
         body = unpack(record)["body"]
         require(not any(i in record["body"] for i in known-records) and
                 (not record["previous"] or record["previous"] in records),"Select all referenced qualitative records")

@@ -1,6 +1,7 @@
 import React, {useEffect, useRef, useState} from "react";
 import {createRoot} from "react-dom/client";
 
+import {Studies} from "./desktop/Studies.jsx";
 import {CDA} from "./cda.jsx";
 import {StataAnalysis, StataLocks, StataResult} from "./stata.jsx";
 import {Formats, FormatObjects} from "./formats.jsx";
@@ -375,6 +376,7 @@ function App({entry,reset}) {
         <Field label="Stata 可执行文件路径（留空自动发现）"><input value={stataExecutable} onChange={e=>setStataExecutable(e.target.value)}/></Field>
         {stataEnvironment && <p>Stata/{stataEnvironment.edition} {stataEnvironment.version} · 已就绪 · {stataEnvironment.source}</p>}
       </section>}
+      {page===12&&!isTeam&&(ownerId?<Studies api={api} meta={dictionary} dirty={dirty}/>:<section className="panel">请在设置与备份中连接个人空间。</section>)}
       {page===11&&(ownerId?<Catalog api={api} open={id=>act(()=>showAsset(id))} go={go} team={isTeam} home/>:
         <section className="panel"><p>请先连接研究空间。</p><button onClick={()=>setSettings(true)}>设置连接</button></section>)}
       {page===0&&ownerId&&<Catalog api={api} open={id=>act(()=>showAsset(id))} go={go}/>}
@@ -411,6 +413,7 @@ function App({entry,reset}) {
         </form>
         {dictionary && <><h2>{dictionary.name} · V{dictionary.version}</h2>
           <button className="primary" onClick={()=>go(10)}>查看数据与编辑</button>
+          {!isTeam&&<button onClick={()=>go(12)}>从资产建项</button>}
           <p className="muted">字典 SHA-256 <code>{dictionary.dictionary_hash}</code></p>
           <table><thead><tr><th>字段</th><th>类型</th><th>别名</th><th>单位</th></tr></thead><tbody>
             {dictionary.columns.map(col => <tr key={col.variable_id}><td>{col.physical_name}</td><td>{col.physical_type}</td>

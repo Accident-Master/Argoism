@@ -18,6 +18,8 @@ def invoke(base, token, prompt, output):
                 "cwd": str(Path.cwd()), "env_vars": ["ARGOISM_DELEGATE_TOKEN", "ARGOISM_URL", "ARGOISM_WIRE_LOG"],
                 "required": True, "startup_timeout_sec": 25, "tool_timeout_sec": 35,
                 "env.CODEX_MCP_PROTOCOL_VERSION": "2025-11-25"}
+    if os.environ.get("ARGOISM_V1_MCP") == "1":
+        settings["env.ARGOISM_V1_MCP"]="1"
     for key, val in settings.items():
         args.extend(["-c", f"mcp_servers.argoism.{key}={json.dumps(val)}"])
     env = {**os.environ, "ARGOISM_DELEGATE_TOKEN": token, "ARGOISM_URL": base, "ARGOISM_WIRE_LOG": str(wire.resolve())}

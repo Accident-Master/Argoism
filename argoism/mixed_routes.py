@@ -71,6 +71,8 @@ def records(request: Request, authorization: Authorization=None):
         store = Records(sql,owner(identity(sql,authorization)))
         items = []
         for item in store.history():
+            if item["kind"].startswith("v1_"):
+                continue
             if item["kind"]=="ballot":
                 continue
             if item["kind"]=="disclose" and store.latest("revoke",item["stream"]):

@@ -6,7 +6,7 @@ import "./asset.css";
 import "./table.css";
 import "./motion.css";
 
-export const pages=["资产目录","资产字典","变更发布","会话与委托","运行与回执","CDA 对齐","多格式导入","研究主库","混合研究","团队协作","数据资产","工作台"];
+export const pages=["资产目录","资产字典","变更发布","会话与委托","运行与回执","CDA 对齐","多格式导入","研究主库","混合研究","团队协作","数据资产","工作台","研究项目"];
 export const grouped=[0,1,2,5,6,10];
 
 export function Shell({page,go,settings,toggle,mode,meta,open,team,owner,api,children,notice,error,busy}){
@@ -40,9 +40,9 @@ export function Shell({page,go,settings,toggle,mode,meta,open,team,owner,api,chi
     },170);
     return ()=>{current=false;clearTimeout(timer)};
   },[query,owner]);
-  const items=restricted?(role==="reviewer"?[9]:[9,0,7,8,4]):[11,0,7,8,4,...(mode?[9]:[])];
+  const items=restricted?(role==="reviewer"?[9]:[9,0,7,8,4]):[11,0,...(!mode?[12]:[]),7,8,4,...(mode?[9]:[])];
   const names=restricted?{9:role==="reviewer"?"待审内容":"我的任务",0:"获准资料",4:"运行记录"}:{0:"数据资产",4:"运行记录"};
-  const icon={11:"grid",0:"database",7:"layers",8:"book",4:"history",9:"users",3:"users"};
+  const icon={12:"layers",11:"grid",0:"database",7:"layers",8:"book",4:"history",9:"users",3:"users"};
   const navigate=i=>{search("");go(i)};
   const choices=(restricted?items:[...items,1,2,6,5,3]).filter(i=>pages[i].includes(query)||names[i]?.includes(query));
   function entry(i,sub=false){

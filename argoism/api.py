@@ -35,7 +35,13 @@ def create_app(instance, *, before_publish_commit=None, node_pair=None, node_bin
         from argoism.runs import worker
         from argoism.node_channel import gateway
         with worker(ledger), gateway(ledger, node_pair, node_bind, node_port):
-            yield
+            from argoism.study_service import start_worker
+            stop = start_worker(ledger) if not ledger.team else None
+            try:
+                yield
+            finally:
+                if stop:
+                    stop()
 
     app = FastAPI(title="Argoism", lifespan=lifespan)
     app.state.ledger = ledger
@@ -104,6 +110,9 @@ def create_app(instance, *, before_publish_commit=None, node_pair=None, node_bin
     app.include_router(team_router)
     from argoism.handoff import router as handoff_router
     app.include_router(handoff_router)
+    if not ledger.team:
+        from argoism.study_routes import router as studies
+        app.include_router(studies)
     assets = Path(__file__).resolve().parents[1] / "frontend" / "dist"
     if (assets / "index.html").is_file():
         app.mount("/ui", StaticFiles(directory=assets, html=True), name="ui")
