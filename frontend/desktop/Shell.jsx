@@ -83,7 +83,7 @@ export function Shell({page,go,settings,toggle,mode,meta,open,team,owner,api,chi
         <span>{restricted?names[page]||title:title}</span><small>{meta&&asset?(meta.synthetic?"虚构数据演示":"A0 公开资料"):role?roles[role]:"A0 研究空间"}</small>
       </header>
       <div className="workspace">
-        {!detail&&<h1>{restricted?names[page]||title:title}</h1>}
+        {!detail&&!(page===12&&owner)&&<h1>{restricted?names[page]||title:title}</h1>}
         {notice&&(!detail||error||busy)&&<div className={error?"notice danger":"notice"} role={error?"alert":"status"}>{notice}</div>}
         {children}
       </div>

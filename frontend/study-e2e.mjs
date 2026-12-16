@@ -4,14 +4,32 @@ import {join} from "node:path";
 import {writeFile} from "node:fs/promises";
 const {V1_URL,V1_TOKEN,V1_OUT,V1_LEAN}=process.env;
 const chrome=await chromium.launch({channel:"chrome",headless:true});
-const page=await chrome.newPage({viewport:{width:1440,height:940}});
+const page=await chrome.newPage({viewport:{width:1440,height:900},locale:"zh-CN",
+  ...(process.env.V11_VIDEO?{recordVideo:{dir:V1_OUT,size:{width:1440,height:900}}}:{})});
+const writes=[];
+page.on("request",r=>{if(r.method()!=="GET")writes.push(new URL(r.url()).pathname)});
+const viewport=async(width,height)=>{
+  await page.setViewportSize({width,height});
+  await page.waitForTimeout(200);
+  const m=await page.evaluate(()=>({width:innerWidth,height:innerHeight,dpr:devicePixelRatio,zoom:visualViewport.scale,
+    rem:getComputedStyle(document.documentElement).fontSize,overflow:document.querySelector("main").scrollWidth-document.querySelector("main").clientWidth}));
+  assert.equal(m.width,width);assert.equal(m.height,height);assert.ok(m.overflow<=1,JSON.stringify(m));
+  (report.sizes??=[]).push(m);
+};
 page.setDefaultTimeout(13000);
 const errors=[], report={chrome:chrome.version()};
 page.on("pageerror",e=>errors.push(e.message));
 page.on("dialog",dialog=>dialog.accept());
 const b=name=>page.getByRole("button",{name,exact:true});
 const label=name=>page.getByLabel(name,{exact:true});
-const click=name=>b(name).click();
+const click=async name=>{
+  if(["双目标 · 基准","新增冲突 X","湘潭 · 制度记录","纯理论 · Lean"].includes(name)){
+    if(await b("项目列表").isVisible())await b("项目列表").click();
+    await b("新建研究").click();
+  }
+  if(name==="预演研究计划"&&!await b(name).isVisible())await b("预演批准").click();
+  await b(name).click()
+};
 const shot=name=>page.screenshot({path:join(V1_OUT,name+".png"),animations:"disabled",mask:[label("Owner 凭证")]});
 async function download(name,file){
   const pending=page.waitForEvent("download");
@@ -32,34 +50,79 @@ async function complete(){
 try{
   await page.goto(V1_URL.replace(/\/api\/v1$/,"/ui/"));
   await enter();
+  await b("新建研究").waitFor();
+  await shot("empty");
+  await b("新建研究").press("Enter");
+  assert.equal(await page.locator(".template-row").count(),8);
+  await shot("templates");
+  await page.keyboard.press("Escape");
+  assert.ok(await b("新建研究").evaluate(el=>el===document.activeElement));
+  report.focus=true;
   await click("双目标 · 基准");
   await download("下载可编辑模板","template.csv");
   const file=join(V1_OUT,"template.csv");
   await label("导入决策 CSV").setInputFiles(file);
-  await page.setViewportSize({width:1280,height:850});
+  await viewport(1280,800);
+  await shot("data");
+  await b("准备资料").press("ArrowRight");
+  await page.locator(".formula").waitFor();
+  await shot("model");
+  await b("核对假设").press("ArrowLeft");
   await page.getByText(/查看或修改原始表/).click();
   const initial=await label("选择数据").inputValue();
   await label("选择数据").fill(initial.replace("是,是,通过","是,否,通过"));
   await click("预演研究计划");
   await page.getByRole("alert").filter({hasText:"第 2 行"}).waitFor();
   await shot("bad-input");
+  await click("返回修正");
   await label("选择数据").fill(initial);
   await label("项目名").fill("公开技术组合决策中的环境质量与就业权衡及其稳定性检验（虚构练习）");
+  const before=writes.length;
+  await click("核对假设");await click("准备资料");
+  assert.match(await label("项目名").inputValue(),/公开技术/);
+  page.removeAllListeners("dialog");
+  page.once("dialog",d=>d.dismiss());
+  await click("项目列表");
+  page.on("dialog",d=>d.accept());
+  assert.match(await label("项目名").inputValue(),/公开技术/);
+  await click("预演批准");
+  assert.ok(await b("检查结果").isDisabled());
+  assert.equal(writes.length,before);
+  await shot("plan");
   await label("任务预算").fill("1");
   await click("预演研究计划");
   await page.getByRole("alert").filter({hasText:"超预算"}).waitFor();
   await label("任务预算").fill("6");
   await click("预演研究计划");
   await b("冻结为新修订").waitFor();
-  report.wide=await page.locator("details").filter({has:page.getByText("选择菜单与来源",{exact:true})}).locator(".study-scroll:visible").evaluate(el=>{el.scrollLeft=el.scrollWidth;return el.scrollLeft});
+  report.wide=await page.locator(".study-counts+.study-table .study-scroll:visible").evaluate(el=>{el.scrollLeft=el.scrollWidth;return el.scrollLeft});
   assert.ok(report.wide);
   await shot("preview");
-  await page.setViewportSize({width:1440,height:940});
+  await viewport(1440,900);
   await complete();
-  await page.locator(".bound summary").first().click();
+  await page.getByText("[1/3, 1/2]",{exact:true}).waitFor();
+  const start=writes.length;
+  await click("拟合容差 1/10");
+  await page.getByRole("button",{name:/环境质量 基准 上界/}).press("Enter");
+  await page.locator(".witness strong",{hasText:"1/2"}).waitFor();
+  await shot("compare");
+  await click("基准");
+  await page.getByText(/H1.*稳健支持 海/).first().waitFor();
+  await page.getByText(/H2.*无法唯一判定/).first().waitFor();
+  await page.getByText(/比较与原始约束/).click();
+  await label("搜索比较").fill("T2");
+  await b("比较 · T2").waitFor();
+  assert.equal(writes.length,start);
+  report.chartWrites=writes.length-start;
   await click("追溯约束与来源");
   await page.getByRole("heading",{name:"原始决策与来源"}).waitFor();
   await shot("sources");
+  await page.keyboard.press("Escape");
+  await click("验证导出");
+  await page.locator(".predictions summary:visible").first().click();
+  await click("查看 H1 原始决策");
+  await page.keyboard.press("Escape");
+  assert.ok(await b("查看 H1 原始决策").evaluate(el=>el===document.activeElement));
   await page.getByRole("combobox",{name:"H1 实选"}).selectOption("海");
   await page.getByRole("combobox",{name:"H2 实选"}).selectOption("松");
   await click("提交首次揭示");
@@ -67,7 +130,10 @@ try{
   await download("导出最新证据包","plain.zip");
   await page.reload();
   await enter();
+  await label("搜索项目").fill("公开技术");
   await page.locator(".study-list button").filter({hasText:"公开技术组合决策"}).click();
+  await click("验证导出");
+  await page.getByText(/集合覆盖 2.2/).waitFor();
   await page.getByText(/平均集合大小 1.5/).waitFor();
   await page.getByText(/唯一正确 1.2/).waitFor();
   await page.getByText(/唯一正确 1.2/).evaluate(e=>e.scrollIntoView({block:"center"}));
@@ -110,26 +176,35 @@ try{
   await click("双目标 · 基准");
   await page.getByRole("button",{name:/使用当前快照/}).click();
   await page.getByText(/已绑定快照/).waitFor();
+  await click("预演批准");
   await page.getByRole("combobox",{name:"研究模式"}).selectOption("权威重跑");
   if(V1_LEAN)await page.getByLabel(/Lean · AF01/).check();
   await click("预演研究计划");
   await complete();
   if(V1_LEAN)await page.getByText(/范围内证明通过/).waitFor();
-  await page.locator(".bound summary").first().click();
-  await page.locator(".bound").first().evaluate(e=>e.scrollIntoView({block:"center"}));
+  await viewport(1920,1080);
+  await page.locator(".intervals").evaluate(e=>e.scrollIntoView({block:"center"}));
   await shot("asset-result");
   await download("导出最新证据包","asset.zip");
   report.asset=V1_LEAN?"Lean":"普通";
   await click("新增冲突 X");
   await click("预演研究计划");
   await complete();
+  await b("冲突 · T2").waitFor();
+  await page.getByText("空集",{exact:true}).waitFor();
+  await shot("conflict-pair");
   await click("冲突 · X");
   await page.getByRole("heading",{name:"原始决策与来源"}).waitFor();
   await shot("conflict");
+  await page.keyboard.press("Escape");
+  await viewport(1440,900);
   report.conflict=true;
   await click("湘潭 · 制度记录");
   await click("预演研究计划");
+  await page.getByRole("button",{name:/有效比较 0/}).waitFor();
+  await page.getByRole("button",{name:/排除说明/}).click();
   await page.getByText(/仅登记，推荐/).waitFor();
+  await shot("excluded");
   await complete();
   await page.getByRole("heading",{name:"无额外识别信息"}).waitFor();
   report.public=true;
@@ -138,12 +213,14 @@ try{
   await page.getByRole("combobox",{name:"已发布 A0 主库快照 ID"}).selectOption(process.env.V1_MASTER);
   await click("绑定主库");
   await page.getByText(/已绑定快照/).waitFor();
+  await click("预演批准");
   await page.getByLabel(/Python 精确 OLS/).check();
-  await click("添加尺度情景");
+  await label("添加情景").selectOption("尺度");
   await click("预演研究计划");
   await complete();
   await page.getByText(/Python OLS　斜率/).waitFor();
   await click("情景 1");
+  await page.locator(".intervals").evaluate(e=>e.scrollIntoView({block:"center"}));
   await shot("d2");
   await download("导出最新证据包","master.zip");
   report.master=true;
@@ -163,6 +240,12 @@ try{
   const pos=()=>scroll.evaluate(el=>[el.scrollLeft,el.scrollTop,el.scrollWidth-el.clientWidth,el.scrollHeight-el.clientHeight]);
   report.last=await pos();
   assert.ok(report.last[0]>100&&report.last[1]>100&&Math.abs(report.last[0]-report.last[2])<3);
+  report.header=await scroll.evaluate(el=>{
+    const row=el.querySelector(".columns"),rect=row.getBoundingClientRect(),box=el.getBoundingClientRect();
+    return {offset:rect.top-box.top,color:getComputedStyle(row).backgroundColor,
+      onTop:row.contains(document.elementFromPoint(box.left+32,box.top+2))}
+  });
+  assert.ok(report.header.onTop&&Math.abs(report.header.offset)<=1&&report.header.color.startsWith("rgb("));
   await shot("wide-last");
   await page.keyboard.press("Escape");
   await b("全屏展开").waitFor();
@@ -173,10 +256,12 @@ try{
   await click("研究项目");
   if(V1_LEAN){
     await click("纯理论 · Lean");
+    await click("预演批准");
     for(const id of ["AF01","AF02","AF04"])await page.getByLabel(new RegExp(id+" ")).uncheck();
     await click("预演研究计划");
     await complete();
     await page.getByText(/范围内证明通过/).waitFor();
+    await click("验证导出");
     await label("研究主张").fill("仅登记 AF03 与 AF05 证明");
     await label("适用范围").fill("内置数学范围");
     await label("反向证据").fill("未检验现实假设");
@@ -186,11 +271,13 @@ try{
     await page.reload();
     await enter();
     await click("有限选择理论 · R1");
+    await click("验证导出");
     await page.getByText(/未接纳/).waitFor();
     await page.getByText(/运行 .*经验样本不适用/).evaluate(el=>el.scrollIntoView({block:"center"}));
     await shot("claim");
     const old=await label("理论修订").inputValue();
     await click("新建修订");
+    await click("核对假设");
     await page.getByText("数学定义与研究假说",{exact:true}).click();
     await page.locator("label").filter({hasText:/^参数定义/}).locator("textarea").fill("变更参数，重审依赖");
     await click("预演研究计划");
@@ -203,6 +290,7 @@ try{
     await shot("expired");
     await download("导出历史证据 R1","history-proof.zip");
     await click("双目标 · 基准");
+    await click("核对假设");
     await page.getByRole("combobox",{name:"引用冻结理论"}).selectOption(old);
     await page.getByText("选择权限与财政依据",{exact:true}).click();
     await label("决策权限依据").fill("甲市自主比选，虚构");
@@ -220,11 +308,12 @@ try{
     await click("回查参与行");
     await page.getByRole("heading",{name:"原始决策与来源"}).waitFor();
     await shot("participation");
+    await page.keyboard.press("Escape");
     await download("导出最新证据包","reference.zip");
     report.theory={old,selected:["AF03","AF05"],accepted:false,history:true};
   }
   if(process.env.V1_FINDINGS){
-    await click("跨版检查 · R2");
+    await click("项目列表");await click("跨版检查 · R2");await click("验证导出");
     for(const [name,match] of [["未完成",/缺失，保留检验族/],["反向证据",/空集/],["未显著",/参考 0.05/]]){
       await click(name);
       await page.locator(".study-table td").filter({hasText:match}).first().evaluate(el=>el.scrollIntoView({block:"center"}));
@@ -232,6 +321,27 @@ try{
     }
     report.findings=true;
   }
+  await viewport(970,720);
+  await page.emulateMedia({reducedMotion:"reduce"});
+  const count=writes.length;
+  for(const n of ["准备资料","核对假设","预演批准","检查结果"])await click(n);
+  assert.equal(writes.length,count);
+  report.reduced=await page.evaluate(()=>matchMedia("(prefers-reduced-motion: reduce)").matches);
+  await shot("narrow");
+  await click("项目列表");await viewport(1440,900);
+  await page.locator(".project-row time").first().filter({hasText:/\d/}).waitFor();
+  await shot("library");
+  await click("工作台");await shot("work");
+  await click("运行与回执");await shot("runs");
+  const scaled=await chrome.newPage({viewport:{width:1280,height:800},deviceScaleFactor:1.25});
+  await scaled.goto(V1_URL.replace(/\/api\/v1$/, "/ui/"));
+  await scaled.getByLabel("Owner 凭证").fill(V1_TOKEN);
+  const press=n=>scaled.getByRole("button",{name:n,exact:true}).click();
+  await press("进入工作台");await press("研究项目");await press("公开技术组合决策中的环境质量与就业权衡及其稳定性检验（虚构练习） · R2");
+  await scaled.locator(".intervals").waitFor();
+  report.simulatedDpr=await scaled.evaluate(()=>[innerWidth,innerHeight,devicePixelRatio,visualViewport.scale]);
+  await scaled.screenshot({path:join(V1_OUT,"dpr125.png"),mask:[scaled.getByLabel("Owner 凭证")]});
+  await scaled.close();
   assert.deepEqual(errors,[]);
 }catch(e){
   console.error(errors,await page.locator(".study-warning,[role=alert]").allTextContents());
@@ -239,5 +349,6 @@ try{
   throw e;
 }finally{
   await writeFile(join(V1_OUT,"browser.json"),JSON.stringify(report));
+  await page.context().close();
   await chrome.close();
 }

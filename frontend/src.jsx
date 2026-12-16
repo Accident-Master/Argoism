@@ -14,6 +14,7 @@ import {Shell} from "./desktop/Shell.jsx";
 import {Asset} from "./desktop/Asset.jsx";
 import {MemberDesk,Catalog} from "./desktop/Work.jsx";
 import {service} from "./team/service.js";
+import "./desktop/controls.css";
 import {confirmPublication,validCandidate} from "./desktop/data.js";
 
 function Workspace(){
@@ -171,11 +172,11 @@ function App({entry,reset}) {
     setDictionary(data);setGrant(g.id);setHistory(null);setSettings(false);setPage(10);
   }
   function changeOwner(v){
-    if(token&&ownerId){reset({ownerKey:v});return}
+    if(token&&ownerId){if(page===12&&!leave())return;reset({ownerKey:v});return}
     setToken(v);setOwnerId("");invalidate();setDelegation(null);
   }
   function changeTeam(v){
-    if(token||team){reset({teamKey:v});return}
+    if(token||team){if(page===12&&!leave())return;reset({teamKey:v});return}
     setTask(null);setBoard(null);
   }
   function connected(board,active,credential){
