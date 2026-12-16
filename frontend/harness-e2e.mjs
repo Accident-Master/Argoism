@@ -1,0 +1,62 @@
+import {chromium} from "playwright";
+import {writeFile} from "node:fs/promises";
+import {join} from "node:path";
+import assert from "node:assert/strict";
+const {V1_URL:url,V1_TOKEN:token,V1_OUT:out}=process.env;
+const chrome=await chromium.launch({channel:"chrome",headless:true});
+const page=await chrome.newPage({viewport:{width:1440,height:900},locale:"zh-CN",recordVideo:{dir:out,size:{width:1440,height:900}}});
+const b=name=>page.getByRole("button",{name,exact:true}), click=name=>b(name).click(),label=name=>page.getByLabel(name,{exact:true});
+const shot=name=>page.screenshot({path:join(out,name+".png"),animations:"disabled",mask:[label("Owner 凭证")]});
+const errors=[],writes=[],sizes=[];
+page.setDefaultTimeout(12000);
+page.on("pageerror",e=>errors.push(e.message));
+page.on("request",r=>{if(r.method()!=="GET")writes.push(new URL(r.url()).pathname)});
+const pause=()=>page.waitForTimeout(350);
+const task=k=>page.locator('[data-task="'+k+'"]');
+async function viewport(width,height){
+  await page.setViewportSize({width,height});await pause();
+  const m=await page.locator("main").evaluate(e=>[innerWidth,innerHeight,e.scrollWidth-e.clientWidth,getComputedStyle(document.documentElement).fontSize]);
+  sizes.push(m);assert.ok(m[2]<=1);await shot("graph-"+width);
+}
+try{
+  await page.goto(url.replace("/api/v1","/ui/"));
+  await label("Owner 凭证").fill(token);await click("进入工作台");
+  await click("试用虚构样例 · 地方政策组合");await shot("new");
+  await page.getByText("研究依据、扩展与执行上限").click();
+  await page.getByRole("combobox",{name:"附加分析"}).selectOption("lab.median");
+  await page.getByText("研究依据、扩展与执行上限").click();
+  await click("预演计划");await b("批准整条路径").waitFor();await shot("mandate");await click("批准整条路径");
+  await task("root").waitFor();await shot("running");
+  await task("report").locator("small",{hasText:"已完成"}).waitFor();
+  await page.getByText("目标中位数",{exact:true}).waitFor();
+  const before=writes.length;
+  for(const [w,h] of [[1280,800],[1440,900],[1920,1080],[720,800]])await viewport(w,h);
+  await page.setViewportSize({width:1440,height:900});await pause();
+  await task("root").focus();await page.keyboard.press("ArrowRight");await page.keyboard.press("Enter");
+  await label("分支详情").waitFor();await click("关闭详情");await click("适应画布");
+  await task("weights:0").click();await shot("detail");await click("关闭详情");
+  await click("放大");await click("缩小");
+  const box=await page.locator(".hd-plane").boundingBox();
+  await page.mouse.move(box.x+12,box.y+20);await page.mouse.down();await page.mouse.move(box.x+142,box.y+55,{steps:8});await page.mouse.up();
+  await click("适应画布");await click("折叠阶段");await click("展开阶段");await click("任务依赖");await click("Agent 层级");
+  await click("时间线");await shot("timeline");await click("成果与证据");await shot("results");
+  assert.equal(writes.length,before);
+  await click("研究资产库");await page.locator(".hd-row").first().click();await shot("library");
+  await click("扩展中心");await page.getByText("目标中位数",{exact:true}).waitFor();await shot("extensions");
+  await click("研究空间");await click("新研究");
+  await label("研究目标").fill("可行性未知时哪些权重仍然成立？");await label("研究输入").selectOption("unknown");
+  await click("预演计划");await click("批准整条路径");
+  await task("review").locator("small",{hasText:"需要判断"}).waitFor();await task("report").click();
+  await click("暂停");await b("继续").waitFor();await click("取消分支");await click("重试");await click("关闭详情");
+  await page.context().setOffline(true);await page.getByRole("alert").filter({hasText:"连接中断"}).waitFor();
+  await page.context().setOffline(false);await page.getByRole("alert").filter({hasText:"连接中断"}).waitFor({state:"hidden"});
+  await task("review").click();await label("分支指令").fill("保留可行性未知的排除，报告条件性区间");
+  await shot("guidance");await click("记录依据并继续");await click("关闭详情");
+  await task("report").locator("small",{hasText:"已完成"}).waitFor();
+  await page.emulateMedia({reducedMotion:"reduce"});await click("全部研究");await shot("recent");
+  await page.locator(".hd-row").last().click();await task("report").waitFor();
+  assert.equal(await task("root").evaluate(el=>getComputedStyle(el).animationName),"none");
+  assert.deepEqual(errors,[]);
+  await writeFile(join(out,"browser.json"),JSON.stringify({chrome:chrome.version(),errors,writes,sizes,readOnly:true,history:true,reduced:true},null,2));
+}catch(e){console.error(errors,await page.getByRole("alert").allTextContents());await shot("error");throw e}
+finally{await page.close();await chrome.close()}

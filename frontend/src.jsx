@@ -1,6 +1,7 @@
 import React, {useEffect, useRef, useState} from "react";
 import {createRoot} from "react-dom/client";
 
+import {Harness} from "./harness/Desk.jsx";
 import {Studies} from "./desktop/Studies.jsx";
 import {CDA} from "./cda.jsx";
 import {StataAnalysis, StataLocks, StataResult} from "./stata.jsx";
@@ -39,6 +40,7 @@ function App({entry,reset}) {
   const restricted=team&&team.role!=="owner";
   const request=useRef(0), sequence=useRef(0),dirty=useRef(false);
   const teamLogin=entry.teamKey!==undefined;
+  const [research,selectResearch]=useState("");
   const [page,setPage]=useState(teamLogin?9:0);
   const [settings,setSettings]=useState(!teamLogin);
   const [token,setToken]=useState(entry.ownerKey||"");
@@ -360,7 +362,7 @@ function App({entry,reset}) {
             if (!result.ok) throw Error("初始化失败，请核对实例状态");
             setOwnerId((await result.json()).owner_id);
           }, "个人空间已就绪")}>初始化个人空间</button>}
-          <button onClick={()=>act(async()=>{const me=await api("/identity");if(me.kind!=="owner")throw Error("请使用负责人凭证");setOwnerId(me.principal_id);setSettings(false);setPage(11)},"已连接研究空间")}>进入工作台</button>
+          <button onClick={()=>act(async()=>{const me=await api("/identity");if(me.kind!=="owner")throw Error("请使用负责人凭证");if(!leave())return;setOwnerId(me.principal_id);setSettings(false);setPage(isTeam?11:13)},"已连接研究空间")}>进入工作台</button>
           <button disabled={busy} onClick={() => act(async () => setBackup(await api("/backups", {})), "备份完成")}>创建一致备份</button>
         </div>
         <small>已启用 A0 CSV 的 CDA 对齐。P-Secure、J2 与 P0c 当前禁用。</small>
@@ -377,6 +379,13 @@ function App({entry,reset}) {
         <Field label="Stata 可执行文件路径（留空自动发现）"><input value={stataExecutable} onChange={e=>setStataExecutable(e.target.value)}/></Field>
         {stataEnvironment && <p>Stata/{stataEnvironment.edition} {stataEnvironment.version} · 已就绪 · {stataEnvironment.source}</p>}
       </section>}
+      {page>=13&&!isTeam&&(ownerId?<Harness key={page} {...{api,go,page,research,selectResearch}} open={id=>act(()=>showAsset(id))}
+        bundle={async id=>{
+          const response=await fetch("/api/v1/harness/"+id+"/bundle",{headers:{Authorization:"Bearer "+token.trim()}});
+          if(!response.ok)throw Error("证据包读取失败");
+          const a=document.createElement("a");a.href=URL.createObjectURL(await response.blob());a.download=id+".zip";a.click();
+          setTimeout(()=>URL.revokeObjectURL(a.href),5000)
+        }}/>:<button onClick={()=>setSettings(true)}>请先连接个人空间</button>)}
       {page===12&&!isTeam&&(ownerId?<Studies api={api} meta={dictionary} dirty={dirty}/>:<section className="panel">请在设置与备份中连接个人空间。</section>)}
       {page===11&&(ownerId?<Catalog api={api} open={id=>act(()=>showAsset(id))} go={go} team={isTeam} home/>:
         <section className="panel"><p>请先连接研究空间。</p><button onClick={()=>setSettings(true)}>设置连接</button></section>)}

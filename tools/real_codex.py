@@ -20,9 +20,12 @@ def invoke(base, token, prompt, output):
                 "env.CODEX_MCP_PROTOCOL_VERSION": "2025-11-25"}
     if os.environ.get("ARGOISM_V1_MCP") == "1":
         settings["env.ARGOISM_V1_MCP"]="1"
+    if os.environ.get("ARGOISM_V2_MCP")=="1":
+        settings["env.ARGOISM_V2_MCP"]="1"
     for key, val in settings.items():
         args.extend(["-c", f"mcp_servers.argoism.{key}={json.dumps(val)}"])
     env = {**os.environ, "ARGOISM_DELEGATE_TOKEN": token, "ARGOISM_URL": base, "ARGOISM_WIRE_LOG": str(wire.resolve())}
+    env.pop("DEEPSEEK_API_KEY", None)
     env.pop("OPENAI_API_KEY", None)
     env.pop("CODEX_API_KEY", None)
     timeout = 300

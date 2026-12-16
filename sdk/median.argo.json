@@ -1,0 +1,17 @@
+{
+  "api": 2,
+  "id": "lab.median",
+  "name": "目标中位数",
+  "version": "1.0.0",
+  "dependencies": {
+    "metrics": "1"
+  },
+  "permissions": [
+    "scores.read"
+  ],
+  "tool": "median",
+  "input": "scores",
+  "output": "metrics",
+  "evidence": "sha256",
+  "view": "bars"
+}

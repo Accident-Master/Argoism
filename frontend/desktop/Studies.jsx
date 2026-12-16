@@ -15,6 +15,8 @@ import {Design,Experiments,Protocol,Grid} from "./StudyDesign.jsx";
 function Result({mark,step,task,spec,onTrace,onReveal,validation,onClaim,stale,invalid}){
   const [labels,label]=useState({});
   const [claim,state]=useState({claim:"",against:"",scope:"",items:[spec.items[0]]});
+  const [saved,snapshot]=useState(JSON.stringify(claim));
+  useEffect(()=>{mark((!validation&&Object.values(labels).some(Boolean))||saved!==JSON.stringify(claim))},[labels,validation,saved,claim]);
   const finite=task.results.finite,proof=task.results.lean||task.results.theory;
   return <>
     <div className="study-page" hidden={step!==3}><section className="panel">
@@ -45,7 +47,7 @@ function Result({mark,step,task,spec,onTrace,onReveal,validation,onClaim,stale,i
         <p key={r.run_id} className="study-warning">Stata 回归无法将输入转换为十进制数。请核对 {spec.analysis?.x}、{spec.analysis?.y} 的参与行，将能精确表示的分数改为等值小数，核实后新建修订。原始错误见下方记录。</p>)}
       <details><summary>全部尝试与错误</summary><Grid records={task.log.map(r=>({运行:r.run_id,任务:r.item,状态:names[r.state],原因:r.error||"",结束:r.ended}))}/></details>
     </section>
-    </div><div hidden={step!==4} onChange={()=>mark(true)}>
+    </div><div hidden={step!==4}>
     {(!stale||validation)&&task.state==="completed"&&<section className="panel"><h2>留出与研究主张</h2>
       <p>{spec.config.theory_only?"纯理论 · 留出与经验样本不适用":(validation?.status||"未验证")+" · "+spec.config.rule}</p>
       <Predictions result={task.results["weights:0"]} spec={spec} validation={validation} onTrace={onTrace}/>
@@ -60,8 +62,8 @@ function Result({mark,step,task,spec,onTrace,onReveal,validation,onClaim,stale,i
         <label key={k}>{t}<input value={claim[k]||""} onChange={e=>state({...claim,[k]:e.target.value})}/></label>)}</div>
       <h3>选择支持项</h3><div className="actions">{spec.items.map(k=><label key={k}><input type="checkbox" checked={claim.items.includes(k)}
         onChange={e=>state({...claim,items:e.target.checked?[...claim.items,k]:claim.items.filter(x=>x!==k)})}/>{k}</label>)}</div>
-      <label><input type="checkbox" checked={!!claim.accept} onChange={e=>state({...claim,accept:e.target.checked})}/> 本人接纳此运行作为记录依据</label>
-      <button className="primary" disabled={!claim.items.length} onClick={()=>{onClaim(claim);state({...claim,accept:false})}}>记录主张与运行依据</button></>}
+      <div className="actions"><label><input type="checkbox" checked={!!claim.accept} onChange={e=>state({...claim,accept:e.target.checked})}/> 本人接纳此运行作为记录依据</label>
+      <button className="primary" disabled={!claim.items.length} onClick={()=>{onClaim(claim,()=>{const next={...claim,accept:false};snapshot(JSON.stringify(next));state(v=>v===claim?next:v)})}}>记录主张与运行依据</button></div></>}
     </section>}
     </div>
   </>
@@ -119,10 +121,10 @@ export function Studies({api,meta,dirty}){
     setCfg(data.records.find(r=>r.id===data.current).body.spec.config);
     setPreview(null);changed(false);trace([]);
   }
-  function send(action,extra={}){
+  function send(action,extra={},success){
     act(async()=>{
       const r=await api("/studies/"+(project?.project||"new"),{action,revision:rev?.id,...extra});
-      if(action==="claim"||action==="validate")mark(false);
+      success?.();
       await open(r.project,action);await load();
     })
   }
@@ -311,7 +313,7 @@ export function Studies({api,meta,dirty}){
       </section>
       {resultVisible&&<Result mark={mark} step={step} invalid={project.changed_proofs?.[rev.id]} stale={stale} key={rev.id} spec={spec} task={task} onTrace={edges=>{
         trace(edges.flatMap(r=>r.rows.map(n=>({...spec.data.rows[n-2],行号:n}))))}}
-        validation={latest("validation")?.body} onReveal={labels=>send("validate",{labels})} onClaim={info=>send("claim",info)}/>}
+        validation={latest("validation")?.body} onReveal={labels=>send("validate",{labels})} onClaim={(info,success)=>send("claim",info,success)}/>}
       {step===4&&!edited&&!preview&&rows.filter(r=>r.kind==="v1_claim"&&r.body.revision===rev.id).map(({id,version,body:c})=>
         <section key={id} className="panel"><h3>主张记录 {version} · {stale?"已过期":"当前修订"}</h3>
           <p>{c.statement}</p><p>范围　{c.scope}　反向证据　{c.against}</p><p>{c.acceptance}　{c.review}　{c.unverified}</p>

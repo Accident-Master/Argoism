@@ -6,7 +6,7 @@ import "./asset.css";
 import "./table.css";
 import "./motion.css";
 
-export const pages=["资产目录","资产字典","变更发布","会话与委托","运行与回执","CDA 对齐","多格式导入","研究主库","混合研究","团队协作","数据资产","工作台","研究项目"];
+export const pages=["资产目录","资产字典","变更发布","会话与委托","运行与回执","CDA 对齐","多格式导入","研究主库","混合研究","团队协作","数据资产","工作台","研究项目","研究空间","研究资产库","扩展中心"];
 export const grouped=[0,1,2,5,6,10];
 
 export function Shell({page,go,settings,toggle,mode,meta,open,team,owner,api,children,notice,error,busy}){
@@ -42,9 +42,10 @@ export function Shell({page,go,settings,toggle,mode,meta,open,team,owner,api,chi
   },[query,owner]);
   const items=restricted?(role==="reviewer"?[9]:[9,0,7,8,4]):[11,0,...(!mode?[12]:[]),7,8,4,...(mode?[9]:[])];
   const names=restricted?{9:role==="reviewer"?"待审内容":"我的任务",0:"获准资料",4:"运行记录"}:{0:"数据资产",4:"运行记录"};
-  const icon={12:"layers",11:"grid",0:"database",7:"layers",8:"book",4:"history",9:"users",3:"users"};
+  const desk=!mode&&!restricted;
+  const icon={13:"branch",14:"database",15:"grid",12:"layers",11:"grid",0:"database",7:"layers",8:"book",4:"history",9:"users",3:"users"};
   const navigate=i=>{search("");go(i)};
-  const choices=(restricted?items:[...items,1,2,6,5,3]).filter(i=>pages[i].includes(query)||names[i]?.includes(query));
+  const choices=(restricted?items:[...items,1,2,6,5,3,...(desk?[13,14,15]:[])]).filter(i=>pages[i].includes(query)||names[i]?.includes(query));
   function entry(i,sub=false){
     const current=sub?page===i:i===0?asset:i===page;
     const text=sub?pages[i]:names[i]||pages[i];
@@ -62,14 +63,21 @@ export function Shell({page,go,settings,toggle,mode,meta,open,team,owner,api,chi
         {query&&<div className="hits">{choices.map(i=><button key={i} onClick={()=>navigate(i)}>{pages[i]}</button>)}
           {results?.map(m=><button key={m.snapshot_id} onClick={()=>{search("");open(m.snapshot_id)}}>{m.name}</button>)}
           {!choices.length&&!results?.length&&<small>{owner&&!results?"正在查找…":"未找到结果"}</small>}</div>}</div>
-      <nav aria-label="主导航"><small>研究空间</small>
+      <nav aria-label="主导航">{desk?<>{entry(13)}
+        <div className="children">{[12,11,4].map(i=>entry(i,true))}</div>
+        {entry(14)}
+        <div className="children">{[0,7,8].map(i=>i===0?<button key={0} aria-current={asset?"page":undefined} onClick={()=>navigate(0)}>数据资产</button>:entry(i,true))}
+          {asset&&page!==10&&[6,1,2,5].map(i=>entry(i,true))}
+        </div>
+        {entry(15)}
+        </>:<><small>研究空间</small>
         {items.map(i=><React.Fragment key={i}>{entry(i)}
-          {i===0&&expanded&&!restricted&&<div className="children">{[0,6,1,2,5].map(j=>entry(j,true))}</div>}</React.Fragment>)}
+          {i===0&&expanded&&!restricted&&<div className="children">{[0,6,1,2,5].map(j=>entry(j,true))}</div>}</React.Fragment>)}</>}
         {meta&&!restricted&&<div className="anchor">
           <small>当前资产</small><button title={meta.name} onClick={()=>go(10)}><Icon name="table"/><span>{meta.name}</span></button>
           <div className="children"><button onClick={()=>go(1)}>数据字典</button><button onClick={()=>go(1,true)}>版本记录</button></div></div>}
-        <div className="lower">{!restricted&&entry(3)}
-          <button aria-expanded={settings} title="设置与备份" onClick={toggle}><Icon name="settings"/><span>设置与备份</span></button></div>
+        <div className="lower">{!restricted&&(desk?<div className="children">{entry(3,true)}</div>:entry(3))}
+          <button aria-expanded={settings} title="设置与备份" onClick={toggle}><Icon name="settings"/><span>{desk?"设置":"设置与备份"}</span></button></div>
       </nav>
       <button className="space" onClick={()=>setMenu(!menu)} aria-expanded={menu}>
         <b>{mode?"组":"A"}</b><span>{mode?"团队空间":"个人空间"}<small>{role?roles[role]:owner?"本地模式":"本机服务"}</small></span><Icon name="down" size={15}/></button>
@@ -83,8 +91,8 @@ export function Shell({page,go,settings,toggle,mode,meta,open,team,owner,api,chi
         <span>{restricted?names[page]||title:title}</span><small>{meta&&asset?(meta.synthetic?"虚构数据演示":"A0 公开资料"):role?roles[role]:"A0 研究空间"}</small>
       </header>
       <div className="workspace">
-        {!detail&&!(page===12&&owner)&&<h1>{restricted?names[page]||title:title}</h1>}
-        {notice&&(!detail||error||busy)&&<div className={error?"notice danger":"notice"} role={error?"alert":"status"}>{notice}</div>}
+        {page<13&&!detail&&!(page===12&&owner)&&<h1>{restricted?names[page]||title:title}</h1>}
+        {notice&&(!detail&&page<13||error||busy)&&<div className={error?"notice danger":"notice"} role={error?"alert":"status"}>{notice}</div>}
         {children}
       </div>
     </main>

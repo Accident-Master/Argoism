@@ -158,6 +158,16 @@ def build_mcp(api, *, stata=False, mixed=False, team=False):
             endpoint = "/stata/preview" if action == "preview" else "/stata/runs"
             return api.request("POST", endpoint, request.model_dump(mode="json"), idempotency_key)
 
+    if os.environ.get("ARGOISM_V2_MCP")=="1" and not team:
+        @server.tool(annotations=READ_ONLY)
+        def research_status(run: str) -> dict:
+            """Inspect authorized frozen task graph, execution status and evidence hashes."""
+            return api.request("GET","/harness/"+path_id(run))
+
+        @server.tool(annotations=WRITE)
+        def research_dispatch(run: str,key: str) -> dict:
+            """Dispatch the bound human-approved plan once with an idempotency key."""
+            return api.request("POST","/harness",dict(action="dispatch",run=path_id(run),node="dispatch"),key)
     if os.environ.get("ARGOISM_V1_MCP")=="1":
         @server.tool(annotations=READ_ONLY)
         def study_evidence(project: str) -> dict:

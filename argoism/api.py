@@ -37,9 +37,13 @@ def create_app(instance, *, before_publish_commit=None, node_pair=None, node_bin
         with worker(ledger), gateway(ledger, node_pair, node_bind, node_port):
             from argoism.study_service import start_worker
             stop = start_worker(ledger) if not ledger.team else None
+            from argoism.harness import start
+            close = start(ledger) if not ledger.team else None
             try:
                 yield
             finally:
+                if close:
+                    close()
                 if stop:
                     stop()
 
@@ -113,6 +117,8 @@ def create_app(instance, *, before_publish_commit=None, node_pair=None, node_bin
     if not ledger.team:
         from argoism.study_routes import router as studies
         app.include_router(studies)
+        from argoism.harness_routes import router as harness
+        app.include_router(harness)
     assets = Path(__file__).resolve().parents[1] / "frontend" / "dist"
     if (assets / "index.html").is_file():
         app.mount("/ui", StaticFiles(directory=assets, html=True), name="ui")

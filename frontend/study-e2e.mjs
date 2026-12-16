@@ -125,8 +125,32 @@ try{
   assert.ok(await b("查看 H1 原始决策").evaluate(el=>el===document.activeElement));
   await page.getByRole("combobox",{name:"H1 实选"}).selectOption("海");
   await page.getByRole("combobox",{name:"H2 实选"}).selectOption("松");
+  await label("研究主张").fill("仅在模型内相容");
+  await label("反向证据").fill("不包含遗漏方案");
+  await label("适用范围").fill("虚构练习");
+  await click("记录主张与运行依据");
+  await page.getByText("仅在模型内相容",{exact:false}).last().waitFor();
+  async function cancelExit(name) {
+    page.removeAllListeners("dialog");
+    let protectedExit=false;
+    page.once("dialog",async d=>{protectedExit=d.message().includes("丢弃");await d.dismiss()});
+    await click(name);
+    await page.waitForTimeout(300);
+    assert.ok(protectedExit);
+    page.on("dialog",d=>d.accept());
+  }
+  await cancelExit("工作台");
+  assert.equal(await page.getByRole("combobox",{name:"H1 实选"}).inputValue(),"海");
+  await label("研究主张").fill("尚未提交的第二份主张");
   await click("提交首次揭示");
   await page.getByText(/平均集合大小 1.5/).waitFor();
+  await cancelExit("研究资产库");
+  await click("设置");
+  await cancelExit("进入工作台");
+  await click("设置");
+  assert.equal(await label("研究主张").inputValue(),"尚未提交的第二份主张");
+  report.protectedDrafts=["claim","reveal","settings"];
+  await shot("protected");
   await download("导出最新证据包","plain.zip");
   await page.reload();
   await enter();
