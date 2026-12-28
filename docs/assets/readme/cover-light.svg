@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="318" viewBox="0 0 1200 318" role="img" aria-labelledby="title desc">
 <title id="title">Argoism · 实证研究工作台</title>
-<desc id="desc">帆船标志与航线图。同一份样本分成 Stata 主估计、Python 复算和独立 Stata 参考三路，汇入核验节点。</desc>
+<desc id="desc">帆船标志与航线图。Stata 与 Python 用于实证分析，Lean 4 用于形式化证明。</desc>
 <defs>
   <pattern id="grid" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="11" cy="11" r="1.1" fill="#B4C5DA"/></pattern>
   <clipPath id="frame"><rect width="1200" height="318" rx="20"/></clipPath>
@@ -54,8 +54,8 @@
 </g>
 <g fill="#F5F8FC" stroke="#3D63AE" stroke-width="3"><circle cx="640" cy="159" r="10"/><circle cx="1072" cy="159" r="20" stroke="#117C77" fill="#DCEDEA"/></g>
 <path d="M1063 159l6 6 12-13" stroke="#117C77" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.5" fill="none"/>
-<g font-size="22" text-anchor="middle" fill="#435B71" font-weight="600"><text x="640" y="128">样本</text><text x="1072" y="117">核验</text></g>
+<g font-size="22" text-anchor="middle" fill="#435B71" font-weight="600"><text x="640" y="128">问题</text><text x="1072" y="117">证据</text></g>
 <g transform="translate(855 77)"><rect x="-90" y="-25" width="180" height="50" rx="25" fill="#F5F8FC" stroke="#CFDEEB" stroke-width="2"/><circle cx="-67" r="5" fill="#3D63AE"/><text x="7" y="8" text-anchor="middle" font-weight="600" fill="#152539" font-size="22">Stata</text></g>
 <g transform="translate(855 159)"><rect x="-90" y="-25" width="180" height="50" rx="25" fill="#F5F8FC" stroke="#CFDEEB" stroke-width="2"/><circle cx="-67" r="5" fill="#3D63AE"/><text x="7" y="8" text-anchor="middle" font-weight="600" fill="#152539" font-size="22">Python</text></g>
-<g transform="translate(855 241)"><rect x="-90" y="-25" width="180" height="50" rx="25" fill="#F5F8FC" stroke="#CFDEEB" stroke-width="2"/><circle cx="-67" r="5" fill="#117C77"/><text x="7" y="8" text-anchor="middle" font-weight="600" fill="#152539" font-size="22">Stata · 参考</text></g>
+<g transform="translate(855 241)"><rect x="-90" y="-25" width="180" height="50" rx="25" fill="#F5F8FC" stroke="#CFDEEB" stroke-width="2"/><circle cx="-67" r="5" fill="#117C77"/><text x="7" y="8" text-anchor="middle" font-weight="600" fill="#152539" font-size="22">Lean 4</text></g>
 </g></svg>

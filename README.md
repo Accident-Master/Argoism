@@ -1,7 +1,13 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/cover-dark.svg">
-  <img src="docs/assets/readme/cover-light.svg" width="100%" alt="Argoism · 从研究问题到可复核的证据。同一样本分别交给 Stata、Python 与独立 Stata 参考程序核验。">
+  <img src="docs/assets/readme/cover-light.svg" width="100%" alt="Argoism · 从研究问题到可复核的证据。Stata 与 Python 用于实证分析，Lean 4 用于形式化证明。">
 </picture>
+
+<div align="center">
+  <em>“Wir müssen wissen, wir werden wissen”</em><br>
+  我们必须知道，我们必将知道<br>
+  <sub>— <a href="https://www.swr.de/swrkultur/wissen/archivradio/david-hilbert-1930-radioansprache-102.html">David Hilbert · 1930</a></sub>
+</div>
 
 <p align="center">
   <strong>面向经济学、管理学与社会科学的 AI 研究工作台</strong><br>
@@ -129,11 +135,3 @@ Write-Output $trial
 </details>
 
 本项目采用 [MIT License](LICENSE)。第三方组件遵循各自的许可条款。
-
----
-
-<div align="center">
-  <em>“Wir müssen wissen, wir werden wissen”</em><br>
-  我们必须知道，我们必将知道<br>
-  <sub>— <a href="https://www.swr.de/swrkultur/wissen/archivradio/david-hilbert-1930-radioansprache-102.html">David Hilbert · 1930</a></sub>
-</div>
