@@ -1,114 +1,114 @@
-<div align="center">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/cover-dark.svg">
+  <img src="docs/assets/readme/cover-light.svg" width="100%" alt="Argoism · 从研究问题到可复核的证据。同一样本分别交给 Stata、Python 与独立 Stata 参考程序核验。">
+</picture>
 
-<img src="docs/assets/readme/cover-light.svg" alt="Argoism · 科研航图" width="100%">
+<p align="center">
+  <strong>面向经济学、管理学与社会科学的 AI 研究工作台</strong><br>
+  <sub>R6.4-R1　 · 　本地优先　 · 　研究原型　 · 　Windows</sub>
+</p>
+<p align="center">
+  <a href="#快速上手">快速上手</a>　·　<a href="#核心能力">核心能力</a>　·　<a href="docs/R6.4-R1.md">三路核验</a>　·　<a href="#开源生态与致谢">开源生态</a>　·　<a href="LICENSE">MIT License</a>
+</p>
 
-<h1>AI-Native 科研工作台</h1>
-<p>为经济学、管理学与社会科学研究而设计</p>
+**一张回归表里的系数，能追溯到哪一版数据、哪段程序、哪一次研究决定？**
 
-<p><em>“Wir müssen wissen, wir werden wissen”</em><br>
-<strong>我们必须知道，我们必将知道</strong><br>
-<sub>— <a href="https://www.swr.de/swrkultur/wissen/archivradio/david-hilbert-1930-radioansprache-102.html">David Hilbert · 1930</a></sub></p>
-
-<p><code>R6.4-R1</code> &nbsp;·&nbsp; <code>Local-first</code> &nbsp;·&nbsp; <code>Model-agnostic</code> &nbsp;·&nbsp;</p>
-
-<p><a href="#快速上手">快速上手</a> &nbsp;·&nbsp; <a href="#核心能力">核心能力</a> &nbsp;·&nbsp; <a href="#开源生态与致谢">开源生态</a> &nbsp;·&nbsp; <a href="#发展路线">发展路线</a> ·&nbsp; <a href="LICENSE">MIT License</a></p>
-
-</div>
-
----
-
-**Argoism 是一个面向经管与社会科学研究者的开源 AI-Native 科研工作台。** 它把长期维护的科研数据、经济学理论、计量工具和 AI Agent 置于同一个可核对的研究过程中。
-
-我们希望让每一个结论都能找回它所依赖的数据、假设、方法与计算证据。研究者负责提出问题、判断科学意义和接纳结论；软件与 Agent 承担繁琐、重复、可核验的工作。
+Argoism 把数据版本、研究计划和计算回执放进同一个工作台。研究者确定问题、样本和预算，Agent 在获准范围内拟定任务、编写程序、跟进执行。需要改口径时，你可以暂停、查看修订差异，再决定是否继续。过去的结果仍指向当时实际运行的版本。
 
 <details>
-<summary>English introduction</summary>
+<summary>English overview</summary>
 
-Argoism is an open-source, local-first, model-agnostic research workbench for empirical economics, management and the social sciences. It connects versioned research data, explicit research contracts, local computation, formal reasoning and scoped AI-agent collaboration. Its goal is to make the journey from data to evidence traceable without surrendering human scientific judgment.
+Argoism is a local-first research workbench for empirical economics and the social sciences. Researchers set the question and scope. Agents can propose task graphs and code through structured tools. The workbench tracks data revisions, execution receipts and the evidence behind a result.
 
-The current public snapshot is an actively developed research prototype, with bounded methods and engineering checks on synthetic data.
+The Windows source demo uses synthetic data and requires no paid model API. The fixed panel study compares Stata, Python and an independent Stata reference program. Optional Lean 4 checks cover specific formal claims. [Verification notes](docs/R6.4-R1.md) describe the scope of the public evidence.
 
 </details>
 
-## 为什么是 Argoism？
+## 从一格数据开始
 
-研究不是把一份数据交给 AI，再等一张结果表。真正困难的是回答：数据来自哪里？何时修改过？实际运行了什么？结果能否独立复核？
+在随仓的[城市面板](tests/p0a/fixtures/cities.csv)中，C02 的 2021 年 GDP 为空。输入 `220`，拖动分隔线比较原版与草稿。确认发布后，V2 只改这一格，人口仍为 21。切回 V1，原来的缺失值仍在。
 
-<div align="center">
+[![Argoism 工作台实拍。左侧对照城市面板，右侧显示 GDP 从缺失到 220，下方展示数据完整度与版本演进。](docs/assets/readme/cities-compare.png)](docs/assets/readme/cities-compare.png)
 
-<img src="docs/assets/readme/evidence-light.svg" alt="虚构示例：C02 2021 GDP 在原版缺失，草稿补为 220，审批后发布 V2，V1 保持不变" width="100%">
-
-<sub>图 01 · 一格数据的修改，一条完整的可追溯证据链。为随仓虚构样例的示意图，并非真实研究结果或软件截图。</sub>
-
-</div>
-
-在这个[城市面板练习](docs/V3.md)中，研究者补填 C02 的 2021 年 GDP，先核对原版与草稿，再批准新版本。原版仍保持缺失，人口仍为原值 21。进一步通过[研究主库](docs/P0b-B4.md)，可以追溯下游衍生指标的变化，而不是在文件夹里猜测哪份数据才是最新版。
-
-## 研究工作流
-
-<div align="center">
-
-<img src="docs/assets/readme/workflow-light.svg" alt="研究流程：整理资料、冻结计划、研究者审批、受限本机计算、核对证据、人工接纳归档" width="100%">
-
-<sub>图 02 · 当前受支持路径中的研究过程。不同方法与部署模式有各自的约束；修改研究口径需按相应流程重新送审。</sub>
-
-</div>
-
-**已计算不等于已核验，已核验不等于已接纳。** Argoism 的设计重点不是让 Agent 自由地尝试所有回归，而是让研究计划、实际计算与最终材料之间保持可追踪的一致性。
+<sub>本地浏览器工作台 · 虚构城市样本 · 点击图片查看原图。220 是练习指定值，实际研究应记录修订依据。</sub>
 
 ## 核心能力
 
-| 核心能力 | 研究者可以做什么 | 文档 |
-| :--- | :--- | :--- |
-| **01　数据资产** | 封存资料、管理主键与字典、对照版本、追溯来源。 | [数据工作台](docs/V3.md) |
-| **02　研究契约** | 冻结输入、样本、方法、研究计划与授权。 | [研究项目](docs/V1.md) |
-| **03　人机协作** | 委托 Agent 拟案、领取任务，查看进度、暂停与恢复。 | [协同研究](docs/R6.md) |
-| **04　计量分析** | 用 Python、Stata 执行受支持的描述统计、OLS 与固定面板试验。 | [计量试验](docs/R5.md) |
-| **05　理论核验** | 用可选 Lean 4 核验特定形式化命题，例如五个内置选择模型命题。 | [理论源码](argoism/Choice.lean) |
-| **06　研究证据** | 保留运行回执、实际输入、程序、失败记录与独立复核。 | [证据核验](argoism/r5_verify.py) |
+| 研究环节 | 可以做什么 | 深入了解 |
+| --- | --- | --- |
+| **管理资料** | 维护面板、数据字典、访谈和编码记录。追踪源表变动对下游指标的影响。 | [研究主库](docs/P0b-B4.md) · [混合研究](docs/P0b-B5.md) |
+| **委托 Agent** | 通过 CLI、MCP 或 SDK 提交计划和代码，按任务依赖并行执行。研究者查看进度、暂停或退回修订。 | [协同研究](docs/R6.md) · [SDK](sdk/README.md) |
+| **估计与复算** | 在固定面板试验中，用同一份冻结样本比对 Stata 主估计、Python 复算和独立 Stata 参考程序。 | [核验方法](docs/R6.4-R1.md) |
+| **检查理论** | 用可选的 Lean 4 核验特定命题，例如有限选择集上偏好关系与效用表示的条件。 | [选择理论](argoism/Choice.lean) · [残差命题](argoism/Residual.lean) |
+| **交付成果** | 在支持的研究路径中生成 Word 草稿、矢量图、精确数值表和证据包。调整排版可另存新稿。 | [材料与版本](docs/R6.2.md) |
 
-研究者始终保留方案批准与结论接纳权。固定面板试验的三路核验分别为 Stata 主估计、Python 复算、独立 Stata 参考；不代表支持任意计量方法。遇到不支持或歧义的研究要求，应先澄清或明确拒绝。
+**协同的范围由研究路径决定。** 在自主研究中，Agent 可通过工具提交任务图和程序，无需模拟鼠标键盘。在受控面板试验中，研究者本人批准固定方案，获准跟随的助手只接收进度，不读取原表或估计值。
 
-同时支持[质性及混合研究](docs/P0b-B5.md)的独立编码与裁决练习，以及[个人与团队工作流](docs/P0b-B6.md)。通过 MCP、CLI、Python SDK 与业务接口接入受托客户端；基本本地练习不要求购买模型 API，外部客户端的费用按其各自服务规则计算。
+### 如何判断一次核验通过
+
+在一次**合成企业面板**试验中，217 行记录经缺失和单例剔除后，留下 215 个观测、36 个企业簇。三路程序对 10 个变量的系数、标准误、双侧 p 值和置信区间上下限逐项比较，**150 对数值均在容差内**。
+
+如果主表与摘要方向相反，或回执与批准时的输入不符，即便文件齐全，整体核验也会失败。R6.4-R1 的 39 个异常测试均按预期被拒绝。[查看测试范围和证据边界 →](docs/R6.4-R1.md)
+
+> 计算一致性回答“同一设定能否得到相符的结果”。因果识别还需要研究设计与识别假设。Lean 证明只覆盖写入命题的前提和结论。
 
 ## 快速上手
 
-当前项目以 Windows 本机环境为主要试用入口。需要 Git、Python 3.12、uv、Node.js、npm。
+先运行 **Windows 本地浏览器练习**。准备 Git、uv、Python 3.12 和带 npm 的 Node.js。这个练习无需 Stata、Lean 或付费模型。
 
-**01 &nbsp;安装与构建**
+**1 · 在 PowerShell 中安装和构建**
 
 ```powershell
 git clone https://github.com/Accident-Master/Argoism.git
 cd Argoism
-
 uv sync --locked --python 3.12
-Push-Location frontend
-npm ci
-node build.mjs
-Pop-Location
+npm ci --prefix frontend
+npm run build --prefix frontend
 ```
 
-**02 &nbsp;启动独立练习实例**
+**2 · 创建独立练习空间**
 
 ```powershell
-$trial = Join-Path $env:TEMP ("Argoism-V3-" + [guid]::NewGuid())
+$trial = Join-Path $env:TEMP ("Argoism-" + [guid]::NewGuid())
 Write-Output $trial
 .\start.ps1 -Instance $trial -Port 18765
 ```
 
-打开 [http://127.0.0.1:18765/ui/](http://127.0.0.1:18765/ui/)。首次选择「初始化个人空间」，使用终端打印的练习目录中的 `owner.token` 登录。凭证只在本机使用，端口占用时可换为空闲端口。
+保留终端，打开 [本机工作台](http://127.0.0.1:18765/ui/)。首次点击 **初始化个人空间**，从终端显示的练习目录打开 `owner.token`，将内容粘贴到本机的 **Owner 凭证**，点击 **进入工作台**。请勿提交或分享该文件。
 
-**03 &nbsp;完成第一次研究练习**
+**3 · 试一次版本对照**
 
-导入[虚构城市面板](tests/p0a/fixtures/cities.csv)，主键为 `city_id,year`，体验缺失值修订、差异预演、发布与历史版本查询。进阶体验可进入研究项目、研究会话和受限委托。
+1. 在 **工作台 → 导入资料** 展开 **导入 A0 数据**。名称填“城市年度面板”，选择 `tests/p0a/fixtures/cities.csv`。
+2. 保留主键 `city_id,year`，点选 **虚构样本**，点击 **导入并封存**。从工作台打开刚发布的资产。
+3. 点击 **定位缺失值**，输入 `220` 并回车。选择 **对照 → 查看变更预览 → 确认发布为 V2**。核对完整度由 93.75% 变为 100%。
 
-[完整操作指南 →](docs/V3.md) &nbsp;·&nbsp; [经济学研究练习 →](docs/V1.md)
+按 Ctrl+C 停止本次服务。下次复用原目录即可查看历史，重新生成 `$trial` 会创建另一份练习空间。
 
-> 请使用全新练习实例。Lean、Stata、团队部署与专门的计量试验各有额外前提；真实数据、私人运行记录与专有 Stata 软件均未附在公开仓库中。
+<details>
+<summary><strong>桌面研究、外部 Agent 与团队环境</strong></summary>
+
+以上步骤启动浏览器版数据练习。原生工作区还需要 WebView2、对应运行环境和本机配置。仓库不附带预配置桌面包、真实研究数据、个人凭据或 Stata 授权。部分历史指南中的专用启动器只适用于已部署环境。
+
+- [数据工作台](docs/V3.md) · [经济学研究练习](docs/V1.md) · [研究协议](docs/research.protocol.v1.json)
+- [Agent 接入](docs/R6.md) · [本机研究](docs/R6.3.md) · [个人与团队](docs/P0b-B6.md)
+- [受控面板研究](docs/R6.4-R1.md) · [示例](examples/) · [全部文档](docs/)
+
+</details>
+
+## 发展路线
+
+我们希望把研究资料、实证证据和理论命题长期关联起来。下一步关注三个问题。
+
+- **研究协同**　怎样让研究者随时介入，并在中断后回到同一个任务？
+- **理论与数据**　怎样记录理论变量与观测指标之间的差距，让竞争解释可以比较？
+- **自主研究评测**　怎样同时衡量复现质量、错误发现与成本，并保留失败、反向和不显著结果？
+
+欢迎在 [Issues](https://github.com/Accident-Master/Argoism/issues) 分享能公开复现的案例。请使用虚构样本，避免附上私有数据、访问密钥或原始研究记录。
 
 ## 开源生态与致谢
 
-Argoism 不重新造所有轮子。项目将成熟的开源组件与面向科研的原生治理、研究契约和验证逻辑结合。
+<details>
+<summary>依赖、许可证与研究工具</summary>
 
 | 开源组件 | 在 Argoism 中的作用 | 许可 |
 | :--- | :--- | :---: |
@@ -122,54 +122,18 @@ Argoism 不重新造所有轮子。项目将成熟的开源组件与面向科研
 | [Lean 4](https://github.com/leanprover/lean4) | 核验指定数学命题（可选） | Apache-2.0 |
 | [Playwright](https://github.com/microsoft/playwright) | 验收本地界面（非研究运行时） | Apache-2.0 |
 
-**特别致谢**：[codex-stata-for-economists](https://github.com/maxwell2732/codex-stata-for-economists)（Chen Zhu）。Argoism 的 Stata 工程组织借鉴其独立作业目录、冻结脚本与可追踪结果的理念；适配程序及验收脚本由本项目实现。见 [B2 设计记录](docs/P0b-B2.md)。
+**特别致谢**　[codex-stata-for-economists](https://github.com/maxwell2732/codex-stata-for-economists)（Chen Zhu）。Argoism 的 Stata 工程组织借鉴其独立作业目录、冻结脚本与可追踪结果的理念；适配程序及验收脚本由本项目实现。见 [B2 设计记录](docs/P0b-B2.md)。
 
-其他第三方组件及许可可查阅 [R6.1 许可清单](docs/licenses-r61/) 和 [R6.2 许可清单](docs/licenses-r62/)。Stata 是用户自备的商业工具，WebView2 和外部模型服务不属于上述开源依赖；它们的授权分别适用。
+其他第三方组件及许可可查阅 [R6.1 许可清单](docs/licenses-r61/) 和 [R6.2 许可清单](docs/licenses-r62/)。Stata 是用户自备的商业工具，WebView2 和外部模型服务不属于上述开源依赖，各自适用相应的授权条款。
 
-## 发展路线
+</details>
 
-Argoism 的长远愿景，是把数据、证据与理论连接起来，让 AI 从数据分析进一步走向有约束的经济学科学发现。
-
-- **Data Assets（数据资产）**：真实世界的数据、来源、测量和持续维护。
-- **Evidence Assets（证据资产）**：研究规格、统计结果、失败实验、反例和独立复核。
-- **Theory Assets（理论资产）**：理论前提、形式化定义、可检验预测和竞争性解释。
-
-以上是长期资产治理方向；当前工作台已经具备部分相关记录和机制，但尚未建立完整的自主科学发现系统。
-
-| 研发方向 | 核心目标 |
-| :--- | :--- |
-| **实证发现引擎** | 探索非线性、异质性、动态关系与候选因果结构，限制虚假发现。 |
-| **理论推演引擎** | 关联经济学理论与观测变量，事前推导预测，探索竞争解释。 |
-| **科研知识资产** | 建立数据、证据、理论之间可追踪的关联与版本治理。 |
-| **Benchmark** | 以盲测和对照试验评价复现、识别、虚假发现率与成本。 |
-
-> **科学原则**：统计显著性不等于经济学意义；预测准确性不等于因果识别；形式化证明正确不等于理论符合现实。我们希望系统在证据不足时能够诚实地回答“不知道”。
-
-## 当前状态
-
-当前公开源码为 **R6.4-R1 工程快照**，处于持续开发与研究验证阶段。已完成固定试验的合成样本定向核验，包含三路计算结果中 50 项数值的 150 项逐对比较。此类工程核验不能证明真实研究结论成立。
-
-真实研究数据的导入、计算及结果披露必须分别核实用途与许可；敏感数据、跨主机安全部署、生产级防护和完整自主理论生成不属于当前公开验收范围。
-
-## 文档
-
-| 主题 | 文档入口 |
-| :--- | :--- |
-| **安装与数据管理** | [V3 工作台](docs/V3.md) · [研究数据主库](docs/P0b-B4.md) |
-| **研究与理论** | [V1 经济学练习](docs/V1.md) · [混合研究](docs/P0b-B5.md) |
-| **Agent 与团队** | [团队工作台](docs/P0b-B6.md) · [R6 协作](docs/R6.md) · [R6.3 本机研究](docs/R6.3.md) |
-| **计量与核验** | [R5 固定试验](docs/R5.md) · [试验规范](docs/R6.2-D02-Ready.md) · [接口协议](docs/research.protocol.v1.json) |
-| **产品与设计** | [产品目标](PRODUCT.md) · [交互设计](DESIGN.md) |
-| **更多资源** | [全部技术文档](docs/) · [示例](examples/) · [源码](argoism/) |
-
-## 参与项目
-
-欢迎经济学、管理学、社会科学研究者，以及关注 AI for Science 和可复现科学的开发者参与讨论。请通过 [Issues](https://github.com/Accident-Master/Argoism/issues) 分享问题或可公开复现的案例，不要提交个人数据、密钥或未获许可的资料。
-
-本项目以 [MIT License](LICENSE) 开源。
+本项目采用 [MIT License](LICENSE)。第三方组件遵循各自的许可条款。
 
 ---
 
 <div align="center">
-    <sub>Built for research that can be questioned, traced, and reproduced.</sub>
+  <em>“Wir müssen wissen, wir werden wissen”</em><br>
+  我们必须知道，我们必将知道<br>
+  <sub>— <a href="https://www.swr.de/swrkultur/wissen/archivradio/david-hilbert-1930-radioansprache-102.html">David Hilbert · 1930</a></sub>
 </div>

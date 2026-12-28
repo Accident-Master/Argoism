@@ -1,8 +1,61 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" width="1200" height="320" role="img" aria-labelledby="title desc"><title id="title">Argoism 科研工作台</title><desc id="desc">Argoism 官方帆船标志及品牌主张。研究航线从左下方的数据节点通往右上方的证据节点；两端标签均与节点相邻。</desc><rect width="1200" height="320" fill="#FFFFFF"/><g transform="translate(48 60) scale(.84)" fill="#5264C9"><path d="M62 12 62 79 19 79Z"/><path d="M70 28 105 79 70 79Z"/><path d="M8 88H120L99 108H29Z"/></g>
-<text x="170" y="143" font-family="Segoe UI,Arial,sans-serif" font-size="88" font-weight="650" letter-spacing="-4" fill="#182132">Argoism</text>
-<text x="53" y="231" font-family="Microsoft YaHei,PingFang SC,Noto Sans CJK SC,Source Han Sans SC,Segoe UI,Arial,sans-serif" font-size="40" font-weight="500" fill="#182132" >让研究结论有据可查。</text>
-<g fill="none" stroke="#E9EDF3" stroke-width="1.6"><path d="M780 246 C730 197 756 124 839 91 S1009 31 1091 99 S1093 232 1008 254 S844 294 780 246Z"/><path d="M810 232 C773 195 795 137 858 109 S1005 64 1050 110 S1060 209 992 236 S850 272 810 232Z"/><path d="M847 210 C824 180 839 147 886 133 S985 107 1018 139 S1008 208 957 227 S874 245 847 210Z"/></g>
-<path d="M705 223 C774 218 799 227 858 177 S955 128 1045 85" stroke="#5264C9" stroke-width="4.5" stroke-linecap="round" fill="none"/>
-<circle cx="705" cy="223" r="8" stroke="#5264C9" stroke-width="3.5" fill="#FFFFFF"/><circle cx="1045" cy="85" r="9" fill="#5264C9"/>
-<text x="682" y="223" font-family="Microsoft YaHei,PingFang SC,Noto Sans CJK SC,Source Han Sans SC,Segoe UI,Arial,sans-serif" font-size="32" font-weight="600" fill="#182132" text-anchor="end" dominant-baseline="middle">数据</text>
-<text x="1068" y="85" font-family="Microsoft YaHei,PingFang SC,Noto Sans CJK SC,Source Han Sans SC,Segoe UI,Arial,sans-serif" font-size="32" font-weight="600" fill="#5264C9" dominant-baseline="middle">证据</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="318" viewBox="0 0 1200 318" role="img" aria-labelledby="title desc">
+<title id="title">Argoism · 实证研究工作台</title>
+<desc id="desc">帆船标志与航线图。同一份样本分成 Stata 主估计、Python 复算和独立 Stata 参考三路，汇入核验节点。</desc>
+<defs>
+  <pattern id="grid" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="11" cy="11" r="1.1" fill="#55708B"/></pattern>
+  <clipPath id="frame"><rect width="1200" height="318" rx="20"/></clipPath>
+  <linearGradient id="fade"><stop offset=".38" stop-color="#101B28"/><stop offset=".62" stop-color="#101B28" stop-opacity="0"/></linearGradient>
+  <path id="contour" d="M-174 8C-162-72-64-60-23-101S93-133 107-76S208-33 181 44S74 73 20 119S-91 152-101 92S-181 85-174 8Z"/>
+</defs>
+<g clip-path="url(#frame)" font-family="Segoe UI, Arial, Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">
+<rect width="1200" height="318" fill="#101B28"/>
+<rect x="454" width="746" height="318" fill="url(#grid)" opacity=".48"/>
+<g fill="none" stroke="#2F465A" stroke-width="1.15" opacity=".79">
+<g transform="translate(640 342) rotate(-12)">
+  <use href="#contour" transform="scale(0.290)" stroke-width="3.448"/>
+  <use href="#contour" transform="scale(0.386)" stroke-width="2.591"/>
+  <use href="#contour" transform="scale(0.482)" stroke-width="2.075"/>
+  <use href="#contour" transform="scale(0.578)" stroke-width="1.730"/>
+  <use href="#contour" transform="scale(0.674)" stroke-width="1.484"/>
+  <use href="#contour" transform="scale(0.770)" stroke-width="1.299"/>
+  <use href="#contour" transform="scale(0.866)" stroke-width="1.155"/>
+  <use href="#contour" transform="scale(0.962)" stroke-width="1.040"/>
+  <use href="#contour" transform="scale(1.058)" stroke-width="0.945"/>
+  <use href="#contour" transform="scale(1.154)" stroke-width="0.867"/>
+  <use href="#contour" transform="scale(1.250)" stroke-width="0.800"/>
+  <use href="#contour" transform="scale(1.346)" stroke-width="0.743"/>
+  <use href="#contour" transform="scale(1.442)" stroke-width="0.693"/>
+  <use href="#contour" transform="scale(1.538)" stroke-width="0.650"/>
+  <use href="#contour" transform="scale(1.634)" stroke-width="0.612"/>
+</g>
+<g transform="translate(1160 -40) rotate(-12)">
+  <use href="#contour" transform="scale(0.290)" stroke-width="3.448"/>
+  <use href="#contour" transform="scale(0.386)" stroke-width="2.591"/>
+  <use href="#contour" transform="scale(0.482)" stroke-width="2.075"/>
+  <use href="#contour" transform="scale(0.578)" stroke-width="1.730"/>
+  <use href="#contour" transform="scale(0.674)" stroke-width="1.484"/>
+  <use href="#contour" transform="scale(0.770)" stroke-width="1.299"/>
+  <use href="#contour" transform="scale(0.866)" stroke-width="1.155"/>
+  <use href="#contour" transform="scale(0.962)" stroke-width="1.040"/>
+  <use href="#contour" transform="scale(1.058)" stroke-width="0.945"/>
+  <use href="#contour" transform="scale(1.154)" stroke-width="0.867"/>
+  <use href="#contour" transform="scale(1.250)" stroke-width="0.800"/>
+  <use href="#contour" transform="scale(1.346)" stroke-width="0.743"/>
+</g>
+</g>
+<rect width="1200" height="318" fill="url(#fade)"/>
+<g transform="translate(52 69) scale(.81)" fill="#EDF3FB"><path d="M62 12 62 79 19 79Z"/><path d="M70 28 105 79 70 79Z"/><path d="M8 88H120L99 108H29Z"/></g>
+<text x="171" y="148" font-size="90" font-weight="700" letter-spacing="-4" fill="#EDF3FB">Argoism</text>
+<text x="60" y="225" font-size="33" font-weight="500" letter-spacing="1" fill="#B4C8D9">从研究问题到可复核的证据</text>
+<g fill="none" stroke="#A6BFFF" stroke-width="3" stroke-linecap="round">
+<path d="M640 159C722 159 730 77 827 77H881C974 77 982 159 1072 159"/>
+<path d="M640 159H1072" stroke-dasharray="7 8"/>
+<path d="M640 159C722 159 730 241 827 241H881C974 241 982 159 1072 159" stroke="#7DD6C7"/>
+</g>
+<g fill="#101B28" stroke="#A6BFFF" stroke-width="3"><circle cx="640" cy="159" r="10"/><circle cx="1072" cy="159" r="20" stroke="#7DD6C7" fill="#233B51"/></g>
+<path d="M1063 159l6 6 12-13" stroke="#7DD6C7" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.5" fill="none"/>
+<g font-size="22" text-anchor="middle" fill="#B4C8D9" font-weight="600"><text x="640" y="128">样本</text><text x="1072" y="117">核验</text></g>
+<g transform="translate(855 77)"><rect x="-90" y="-25" width="180" height="50" rx="25" fill="#101B28" stroke="#2F465A" stroke-width="2"/><circle cx="-67" r="5" fill="#A6BFFF"/><text x="7" y="8" text-anchor="middle" font-weight="600" fill="#EDF3FB" font-size="22">Stata</text></g>
+<g transform="translate(855 159)"><rect x="-90" y="-25" width="180" height="50" rx="25" fill="#101B28" stroke="#2F465A" stroke-width="2"/><circle cx="-67" r="5" fill="#A6BFFF"/><text x="7" y="8" text-anchor="middle" font-weight="600" fill="#EDF3FB" font-size="22">Python</text></g>
+<g transform="translate(855 241)"><rect x="-90" y="-25" width="180" height="50" rx="25" fill="#101B28" stroke="#2F465A" stroke-width="2"/><circle cx="-67" r="5" fill="#7DD6C7"/><text x="7" y="8" text-anchor="middle" font-weight="600" fill="#EDF3FB" font-size="22">Stata · 参考</text></g>
+</g></svg>
