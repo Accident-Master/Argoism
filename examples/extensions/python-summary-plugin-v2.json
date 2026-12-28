@@ -1,0 +1,13 @@
+{
+  "api": 3,
+  "name": "MissingSummary",
+  "version": "1.1",
+  "engine": "Python",
+  "description": "统计指定列的有效观测数、缺失行数与不同取值数（V1.1 升级版）",
+  "author": "Argoism 示例组",
+  "license": "本地虚构示例（MIT）",
+  "dependencies": ["CPython", "numpy", "scipy"],
+  "capabilities": ["prepare", "validate", "execute", "query", "cancel", "collect", "replay"],
+  "permissions": ["projection.read", "result.write"],
+  "adapter": "import csv, json\nwith open('../input.csv', encoding='utf8') as f:\n    rows = list(csv.DictReader(f))\ncol = PROGRAM.strip()\nvals = [r.get(col, '') for r in rows if r.get(col, '') != '']\nprint(json.dumps({'column': col, 'total': len(rows), 'non_null': len(vals), 'missing': len(rows) - len(vals), 'distinct': len(set(vals))}))\n"
+}

@@ -6,14 +6,16 @@ const labels={holdout:"当前留出事件",basis:"身份匹配依据",event:"事
 const desc=x=>Array.isArray(x)?x.join(" · "):typeof x==="boolean"?(x?"是":"否"):String(x??"未知");
 export function Grid({records,goals=[]}){
   const table=React.useRef(null);
+  const [limit,more]=React.useState(60);
   if(!records?.length)return <p>本项没有记录</p>;
   const first=["事件","方案","行号","主体","选择","可行","来源","位置","链接"];
-  const fields=Object.keys(records[0]);
+  const fields=Array.from(new Set(records.flatMap(Object.keys)));
   const keys=[...first.filter(k=>fields.includes(k)),...fields.filter(k=>!first.includes(k))];
   return <div className="study-table" ref={table}>
     <button onClick={()=>document.fullscreenElement?document.exitFullscreen():table.current.requestFullscreen()}>展开或退出表格全屏</button>
     <div className="study-scroll" tabIndex={0}><table><thead><tr>{keys.map(k=><th key={k}>{labels[k]||k}{goals.find(g=>g.field===k)?.unit&&"（"+goals.find(g=>g.field===k).unit+"）"}</th>)}</tr></thead>
-    <tbody>{records.map((r,i)=><tr key={i}>{keys.map(k=><td key={k}>{desc(r[k])}</td>)}</tr>)}</tbody></table></div></div>
+    <tbody>{records.slice(0,limit).map((r,i)=><tr key={i}>{keys.map(k=><td key={k}>{desc(r[k])}</td>)}</tr>)}</tbody></table></div>
+    {limit<records.length&&<button onClick={()=>more(limit+60)}>显示更多（已显示 {limit}/{records.length}）</button>}</div>
 }
 export function Design({cfg,change}){
   return <details><summary>数学定义与研究假说</summary>{Object.entries({definitions,hypothesis}).map(([key,items])=>
@@ -22,6 +24,7 @@ export function Design({cfg,change}){
 }
 export function Experiments({cfg,change}){
   const model=cfg.analysis;
+
   const update=x=>change({analysis:{...model,...x}});
   const scenario=(i,x)=>change({scenarios:cfg.scenarios.map((s,n)=>n===i?{...s,...x}:s)});
   const choices=cfg.goals.map(g=><option key={g.field}>{g.field}</option>);
@@ -33,13 +36,15 @@ export function Experiments({cfg,change}){
       {!cfg.theory_only&&<label><input type="checkbox" checked={cfg.certificate} onChange={e=>change({certificate:e.target.checked})}/> 核验端点</label>}</div>
       <small>AF04、AF05 与端点证书需要 AF03。命题文字登记不等于已形式化。</small></>}
     {!cfg.theory_only&&<><h3>分析与敏感性</h3>
-      <label><input type="checkbox" checked={!!model.python} onChange={e=>update({python:e.target.checked})}/> Python 精确 OLS</label>
       {(cfg.stata||model.python)&&<div className="study-form">
         <label>因变量<select value={model.y||cfg.goals[0].field} onChange={e=>update({y:e.target.value})}>{choices}</select></label>
         <label>解释变量<select value={model.x||cfg.goals[1].field} onChange={e=>update({x:e.target.value})}>{choices}</select></label>
         <label>分析样本<select value={model.sample||"全部比较行"} onChange={e=>update({sample:e.target.value})}><option>全部比较行</option><option>仅实选</option></select></label>
       </div>}
-      <div className="actions">{["尺度","成本","可行性"].map(kind=><button key={kind} onClick={()=>change({scenarios:[...cfg.scenarios,kind==="可行性"?{kind,event:"",other:""}:{kind,field:cfg.goals[0].field,value:"2"}]})}>添加{kind}情景</button>)}</div>
+      <div className="actions">
+        <select aria-label="添加情景" value="" onChange={e=>{const kind=e.target.value;if(kind)change({scenarios:[...cfg.scenarios,kind==="可行性"?{kind,event:"",other:""}:{kind,field:cfg.goals[0].field,value:"2"}]})}}>
+          <option disabled value="">添加情景</option>{["尺度","成本","可行性"].map(kind=><option key={kind} value={kind}>添加{kind}情景</option>)}
+        </select></div>
       {cfg.scenarios.map((s,i)=><div key={i} className="study-goal"><strong>{s.kind}</strong>
         {s.kind==="可行性"?<><label>事件<input value={s.event} onChange={e=>scenario(i,{event:e.target.value})}/></label><label>排除替代方案<input value={s.other} onChange={e=>scenario(i,{other:e.target.value})}/></label></>:<>
         <label>对应目标<select value={s.field} onChange={e=>scenario(i,{field:e.target.value})}>{choices}</select></label><label>{s.kind==="成本"?"负向成本倍率":"新尺度"}<input value={s.value} onChange={e=>scenario(i,{value:e.target.value})}/></label></>}

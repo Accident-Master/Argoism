@@ -1,0 +1,17 @@
+{
+  "id": "./",
+  "name": "Argoism",
+  "short_name": "Argoism",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["window-controls-overlay"],
+  "theme_color": "#f5f6f9",
+  "background_color": "#fcfcfd",
+  "icons": [
+    { "src": "./brand/derived/argoism-mark-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "./brand/derived/argoism-mark-256.png", "sizes": "256x256", "type": "image/png" },
+    { "src": "./brand/derived/argoism-mark-128.png", "sizes": "128x128", "type": "image/png" },
+    { "src": "./brand/derived/argoism-mark-black.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}

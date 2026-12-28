@@ -8,7 +8,7 @@
 .sheet.expanded .compare{--header-height:3.5rem}
 .sheet.expanded .data-scroll{min-height:0}
 .sheet.expanded .card-title{gap:13px;background:linear-gradient(180deg,#fff,#fcfdff)}
-.sheet-symbol{display:grid;place-items:center;flex:none;width:2.125rem;height:2.125rem;color:var(--blue);border-radius:11px;background:var(--tint);box-shadow:inset 0 0 0 1px #2855e816}
+.sheet-symbol{display:grid;place-items:center;flex:none;width:2.125rem;height:2.125rem;color:var(--blue);border-radius:11px;background:var(--tint);box-shadow:inset 0 0 0 1px #48647c16}
 .sheet .sheet-meta{display:flex;align-items:center;gap:14px;color:#707685}
 .sheet-meta b{font-weight:500;line-height:1.45rem;padding:0 9px;border-radius:7px;border:1px solid var(--edge);background:#f6f7f9;color:var(--muted)}
 .sheet-tools kbd{font:500 .68rem "Segoe UI",sans-serif;line-height:1.12rem;padding:0 5px;margin-left:3px;color:var(--muted);border:1px solid var(--edge);border-radius:5px;background:#f9fafc}
@@ -16,7 +16,7 @@
 .sheet.expanded .columns>span+span{border-left:1px solid #e5e8f0}
 .sheet.expanded .columns>span{align-self:stretch}
 .sheet.expanded .columns>[data-pin]{background:#eef2fb;color:#354b80}
-.sheet.expanded .columns>[data-inspected]{background:#e7edff;color:#204bcf;box-shadow:inset 0 -2px var(--blue)}
+.sheet.expanded .columns>[data-inspected]{background:#e7ecf0;color:#344e65;box-shadow:inset 0 -2px var(--blue)}
 .sheet.expanded .columns>.numeric>span{text-align:right}
 .sheet.expanded .line{border-color:#e9ebf0}
 .sheet.expanded .line>[data-pin]{background:#f9faff}
@@ -83,7 +83,7 @@
 .v3 .segments button[aria-pressed=true]{color:var(--blue);background:white;border-color:#dedfe5;font-weight:600;box-shadow:0 1px 2px #18213d08}
 .v3 .segments button:hover:not(:disabled){color:var(--blue)}
 .divider{position:absolute;left:var(--split);margin-left:-16px;top:0;bottom:var(--footer-height);width:32px;z-index:6;cursor:ew-resize;touch-action:none;user-select:none;display:grid;place-items:center;outline:none}
-.divider:before{content:"";position:absolute;inset:0 auto 0 16px;width:1px;background:var(--blue);box-shadow:0 0 0 .35px #2855e866}
+.divider:before{content:"";position:absolute;inset:0 auto 0 16px;width:1px;background:var(--blue);box-shadow:0 0 0 .35px #48647c66}
 .divider span{border-radius:50%;background:white;color:var(--blue);box-shadow:0 0 0 1px #d0d6e9,0 2px 5px #161f3710;width:38px;height:38px;display:grid;place-items:center;position:absolute;transition:background 140ms,box-shadow 140ms,transform 140ms,opacity 140ms}
 .endpoint:not(.dragging) .divider:not(:focus-visible,:hover) span,.endpoint:not(.dragging) .divider:not(:focus-visible,:hover):before{opacity:0}
 .divider:hover span,.divider:focus-visible span,.dragging .divider span{color:white;background:var(--blue);box-shadow:0 0 0 5px #dce4ff;transition-duration:120ms}

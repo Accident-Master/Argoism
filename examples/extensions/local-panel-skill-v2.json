@@ -1,0 +1,26 @@
+{
+  "kind": "skill",
+  "name": "A0 面板缺失与描述性核对工作流",
+  "version": "1.1",
+  "description": "检查面板主键唯一性、缺失计数及零变异边界，生成可复核摘要。",
+  "author": "Argoism 示例组",
+  "source": "local://examples/extensions/local-panel-skill",
+  "commit": "example-panel-skill-v2-00000002",
+  "project": "SPEC-01",
+  "license": "本地虚构教学样例（MIT 声明，不含外部钩子）",
+  "permissions": ["guidance.read"],
+  "checks": ["log", "missing_summary", "zero_variance_guard"],
+  "rules": [
+    {
+      "id": "example:panel-missing-check",
+      "title": "缺失观测显式计数规则",
+      "summary": "汇总任何探索统计量前须报告完整观测数与缺失跳过行数，不得静默插补。"
+    },
+    {
+      "id": "example:zero-variance-guard",
+      "title": "零变异反例拦截规则",
+      "summary": "对斜率或回归类探索，若核心解释变量无变异则标注不可估计并隔离。"
+    }
+  ],
+  "knowledge": "本工作流用于指导 A0 面板探索分析（V1.1 更新）：1) 核对主键 (code, year) 无重复；2) 显式记录缺失值数量；3) 对斜率估计检查自变量零变异反例；4) 仅输出汇总统计，不自动声明因果识别。"
+}

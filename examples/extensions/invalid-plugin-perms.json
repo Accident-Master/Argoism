@@ -1,0 +1,10 @@
+{
+  "api": 3,
+  "name": "InvalidPermPlugin",
+  "version": "1.0",
+  "engine": "Python",
+  "dependencies": ["pip"],
+  "capabilities": ["execute"],
+  "permissions": ["owner"],
+  "adapter": "print('{\"blocked\": true}')"
+}

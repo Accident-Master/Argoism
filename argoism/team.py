@@ -4,7 +4,7 @@ import secrets
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Request
-from pydantic import Field
+from pydantic import Field, field_validator
 
 from argoism.access import active_binding, expiry, session_for, validated_selector
 from argoism.access_contracts import Selector
@@ -46,6 +46,14 @@ class Assign(StrictModel):
     expires_at: str
     shares: list[Share] = Field(max_length=60)
     assistant_pr: bool = False
+    programs: list[tuple[Literal["summary","correlation"],list[str]]] = Field(default_factory=list,max_length=30)
+    results: Literal["member","admin"] = "member"
+
+    @field_validator("programs",mode="before")
+    @classmethod
+    def normalize_pairs(cls,value):
+        if not isinstance(value,list):return value
+        return [tuple(p) if isinstance(p,list) else p for p in value]
 
 
 def task_scope(raw):
@@ -128,6 +136,18 @@ def administer(sql, actor, cmd, issued):
         scope = cmd.model_dump()["shares"]
         if cmd.assistant_pr:
             scope = {"shares":scope,"assistant_pr":True}
+        if cmd.programs:
+            if len(cmd.shares)!=1 or cmd.assistant_pr or session["exploration_execution_policy"]!="auto_run_trusted_a0":
+                raise denied()
+            share=cmd.shares[0]
+            if share.capability!="compute" or not share.selector.destination.startswith("node:"):
+                raise denied()
+            for method,fields in cmd.programs:
+                if (len(set(fields))!=len(fields) or not set(fields)<=set(share.selector.columns)
+                        or len(fields)!=(1 if method=="summary" else 2)):raise denied()
+            scope={"shares":scope,"assistant_pr":False,"research":{"programs":cmd.programs,"results":cmd.results}}
+        elif cmd.results!="member":
+            raise denied()
         task = uid()
         sql.execute("INSERT INTO assignments VALUES (?,?,?,?,?,?,?,?)",
                     (task,cmd.member,cmd.session,cmd.title,"open",canonical(scope),
@@ -337,8 +357,13 @@ def board(request: Request, authorization: Authorization = None):
                  JOIN research_sessions s ON s.id=a.session_id JOIN workspaces w ON w.id=(SELECT id FROM workspaces WHERE session_id=s.id ORDER BY created_at,id LIMIT 1)
                  ORDER BY a.created_at""") if boss or r["member_id"]==actor.id or (assignment and r["id"]==assignment["id"])]
         for task in tasks:
+            from .team63 import rule
+            task["research"]=rule(task)
             task["shares"],task["assistant_pr"] = task_scope(task.pop("scope_json"))
         result = {"role":assignment["kind"] if assignment else actor.kind,"actor":actor.id,"tasks":tasks,"work":[]}
+        if boss:
+            result["requests"]=[json.loads(row[0]) for row in sql.execute(
+                "SELECT result_ref FROM operation_journal WHERE operation_type='team.scope_request' AND result_ref IS NOT NULL")]
         for r in sql.execute(WORK+" ORDER BY s.created_at"):
             can_review = reviewable(sql,actor,r)
             if not can_review and r["member_id"]!=actor.id and r["author"]!=actor.id:

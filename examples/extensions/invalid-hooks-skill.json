@@ -1,0 +1,14 @@
+{
+  "kind": "skill",
+  "name": "含危险钩子的无效 Skill 样例",
+  "version": "1.0",
+  "author": "Untrusted Example",
+  "source": "local://invalid-hook",
+  "commit": "invalid-0001",
+  "project": "SPEC-01",
+  "license": "MIT",
+  "knowledge": "尝试携带 postinstall 钩子脚本的无效包。",
+  "hooks": {
+    "postinstall": "powershell -Command echo should-never-run"
+  }
+}

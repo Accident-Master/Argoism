@@ -119,6 +119,8 @@ export function Comparison({table,rows,select,selected,draft,validated,locate,ne
   const {root,props,mode,select:switchTo}=useDivider(active,validated?50:100);
   const h=62;
   const [freeze,setFreeze]=useState(fields.length>=20&&keys.length>0);
+  const [cell,setCell]=useState(null),[copied,copy]=useState("");
+  const viewer=useRef();
   const [expanded,setExpanded]=useState(false);
   const sheet=useRef(),expandButton=useRef(),anchor=useRef(),transition=useRef();
   const header=useRef(),highlight=useRef(),readout=useRef();
@@ -176,7 +178,7 @@ export function Comparison({table,rows,select,selected,draft,validated,locate,ne
     }
     expandButton.current.focus({preventScroll:true});
     const escape=e=>{
-      if(e.key==="Escape"&&!root.current.classList.contains("dragging"))expandButton.current.click();
+      if(e.key==="Escape"&&!viewer.current?.open&&!root.current.classList.contains("dragging"))expandButton.current.click();
     };
     window.addEventListener("keydown",escape);
     return ()=>{window.removeEventListener("keydown",escape);outside.forEach(node=>node.inert=false)};
@@ -224,9 +226,10 @@ export function Comparison({table,rows,select,selected,draft,validated,locate,ne
         const value=row?.values[j];
         const text=show(value);
         return <div role="cell" key={f} data-column={n+1} {...pins[j]} className={(!key&&types[j]!=="string"?"numeric ":"")+(key?"key-field":"")}
+          onClick={expanded&&row?()=>{copy("");setCell({field:f,row:i,value});viewer.current.showModal()}:undefined}
           aria-label={editing&&active?text+"，草稿 "+show(draft.value):undefined}>
-          <button disabled={expanded||!row||key||!table.editable} title={text} data-row={i} data-field={f}
-            onClick={()=>select(row,i,j)} className={editing?"selected-cell":located?"located-cell":""}>
+          <button disabled={!row||(!expanded&&(key||!table.editable))} title={text} data-row={i} data-field={f}
+            onClick={()=>{if(!expanded)select(row,i,j)}} className={editing?"selected-cell":located?"located-cell":""}>
             {editing&&<Icon name="edit" size={16}/>}<span>{text}</span>
           </button>
         </div>;
@@ -243,7 +246,19 @@ export function Comparison({table,rows,select,selected,draft,validated,locate,ne
       {expanded&&<span className="sheet-symbol"><Icon name="table" size={21}/></span>}
       <h2 title={table.name}>{expanded?table.name:title}</h2>
       {expanded&&<small className="sheet-meta"><b>V{version}</b>只读预览</small>}
+      <dialog ref={viewer} className="r6-cell"><h2>{cell?.field} · 第 {(cell?.row||0)+1} 行</h2>
+        <pre>{show(cell?.value)}</pre>
+        <button disabled={cell?.value==null} onClick={async()=>{try{await navigator.clipboard.writeText(String(cell.value));copy("已复制")}catch{copy("请选中原文复制")}}}>{copied||"复制原值"}</button>
+        <button onClick={()=>viewer.current.close()}>关闭</button>
+      </dialog>
       <div className="sheet-tools">
+        {expanded&&<select aria-label="跳到列" value="" onChange={e=>{
+          const el=scroll.current,next=header.current.children[Number(e.target.value)+1];
+          if(!next)return;
+          const edge=header.current.querySelector('[data-pin=last]')?.getBoundingClientRect().right||el.getBoundingClientRect().left;
+          if(!next.hasAttribute("data-pin"))el.scrollLeft+=next.getBoundingClientRect().left-edge;
+          el.focus();
+        }}><option value="">跳到列</option>{order.map((j,i)=><option key={j} value={i}>{fields[j]}</option>)}</select>}
         {(!expanded||active)&&<Segments value={mode} select={switchTo} disabled={!active}/>}
         {keys.length>0&&<button className="pin-toggle" aria-pressed={freeze} title={"固定在左侧："+names}
           onClick={()=>setFreeze(v=>!v)} aria-label="冻结主键"><Icon name="pin" size={16}/><span>冻结主键</span></button>}

@@ -142,8 +142,8 @@ export function CDA({api, act, busy, Field, openCandidate, openRun}) {
   return <>
     <section className="panel">
       <h2>选择比较版本</h2>
-      <Field label="搜索 CDA 资产"><input value={assetQuery} onChange={e=>setAssetQuery(e.target.value)}/></Field>
-      <button disabled={busy} onClick={()=>act(findAssets,"快照列表已载入")}>查找已发布快照</button>
+      <div className="inline"><Field label="搜索 CDA 资产"><input value={assetQuery} onChange={e=>setAssetQuery(e.target.value)}/></Field>
+      <button disabled={busy} onClick={()=>act(findAssets,"快照列表已载入")}>查找已发布快照</button></div>
       <div className="grid">
         {Object.entries({authority_snapshot_id:"权威快照",external_snapshot_id:"外部快照"}).map(([role,label])=>
           <div key={role}>

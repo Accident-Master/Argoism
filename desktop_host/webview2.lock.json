@@ -1,0 +1,8 @@
+{
+  "schema": "argo_webview2_lock.v1",
+  "package": "Microsoft.Web.WebView2",
+  "version": "1.0.4402.50",
+  "source_url": "https://api.nuget.org/v3-flatcontainer/microsoft.web.webview2/1.0.4402.50/microsoft.web.webview2.1.0.4402.50.nupkg",
+  "sha256": "ce932a5fc2e49a050839434eec3d31f8ff0b7cb8e2ffcc79cb541b256f4b1f2b",
+  "notes": "Official Microsoft NuGet redistributable matched to local WebView2 Runtime 159.0.4402.72. Cached under desktop_host/.vendor (gitignored)."
+}

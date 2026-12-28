@@ -26,9 +26,9 @@ export function Icon({name,size=20,...rest}){
   return <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor"
     strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" {...rest}><path d={glyph[name]}/></svg>
 }
-export function Logo(){
-  return <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true">
-    <path fill="currentColor" fillRule="evenodd" d="M17 1 32 28 17 21 2 28ZM17 6V18L24 21Z"/>
-    <path stroke="currentColor" strokeWidth="1.9" fill="none" d="M2 32Q17 26 32 32"/>
-  </svg>
+export function Logo({compact=false,dark=false}){
+  const src=compact
+    ?(dark?"./brand/derived/argoism-mark-white.svg":"./brand/derived/argoism-mark-black.svg")
+    :(dark?"./brand/derived/argoism-wordmark-dark.svg":"./brand/derived/argoism-wordmark-light.svg");
+  return <img className="argo-logo" src={src} width={compact?28:124} height={compact?28:34} alt={compact?"":"Argoism"} draggable="false"/>;
 }

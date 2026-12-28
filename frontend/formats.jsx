@@ -47,7 +47,7 @@ export function Formats({Field, api, act, busy, original, openSnapshot}) {
   }
 
   return <section className="panel" aria-label="多格式导入向导">
-    <h2>{original ? "从 DTA 原件生成分析表" : "多格式导入"}</h2>
+    <h2>{original ? "从 DTA 原件生成分析表" : "Excel、Parquet、JSONL 或 Stata"}</h2>
     {original ? <p>{original.name} · 原件 <code>{original.snapshot_id}</code></p> :
       <Field label="多格式源文件"><input type="file" accept=".xlsx,.parquet,.jsonl,.dta" disabled={busy}
         onChange={event => {

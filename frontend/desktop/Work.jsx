@@ -29,12 +29,12 @@ export function Catalog({api,open,home,go,team}){
     if(home)api("/changes").then(v=>{if(alive)setWork(v.candidates)}).catch(e=>setError(e.message));
     return ()=>{alive=false};
   },[home]);
-  return <section className="panel"><h2>已发布资产</h2>
-    {error?<p role="alert">{error}</p>:!items.length&&<p className="muted">{next===0?"读取目录…":"目录为空，请先导入一份公开或虚构资料。"}</p>}
+  return <section className="panel asset-catalog"><h2>已发布资产</h2>
+    {error?<p role="alert">{error}</p>:!items.length&&<p className="muted">{next===0?"读取目录…":"请导入公开或虚构资料。"}</p>}
     <div className="home-list">{items.map(item=><button key={item.snapshot_id} onClick={()=>open(item.snapshot_id)}>
       <Icon name="table"/>{item.name}<small>{item.data_layer}</small><Icon name="next"/></button>)}</div>
     <div className="actions">{next>0&&<button disabled={loading} onClick={()=>list(next)}>更多资产</button>}
-      {home&&<><button onClick={()=>go(0)}>导入资料</button><button onClick={()=>go(2)}>待处理变更 · {work.length}</button>
+      {home&&<><button onClick={()=>go(0)}>导入资料</button><button className={work.length?"primary":""} onClick={()=>go(2)}>待处理变更 · {work.length}</button>
       <button onClick={()=>go(4)}>查看运行记录</button>{team&&<button onClick={()=>go(9)}>分派与审核</button>}</>}</div>
   </section>
 }

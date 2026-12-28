@@ -251,8 +251,8 @@ export function Research({Field,api,act,busy,openAnalysis}) {
           setDefinition(pretty(body));
         },"已固定来源快照")}>使用来源快照</button>
       </div>
-      <Field label="配方及来源 JSON"><textarea aria-label="配方及来源 JSON" spellCheck={false} rows={14} value={definition}
-        onChange={e=>{setDefinition(e.target.value);setReview(null);setId("");}}/></Field>
+      <details open className="recipe-source"><summary>配方及来源 JSON</summary><Field label="编辑配方"><textarea aria-label="配方及来源 JSON" spellCheck={false} rows={6} value={definition}
+        onChange={e=>{setDefinition(e.target.value);setReview(null);setId("");}}/></Field></details>
       {base && <p>待构造的基线 <code>{base.base_snapshot_id}</code></p>}
       <button disabled={busy||!name.trim()||!reason.trim()} onClick={()=>act(save,"已保存脚本候选")}>保存脚本候选</button>
     </section>

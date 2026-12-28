@@ -2,13 +2,13 @@
 @media (prefers-reduced-motion:no-preference){
   .v3 .sheet{view-transition-name:asset-preview}
   :root:has(.v3 .sheet){--sheet-time:260ms;--sheet-radius:18px}
-  :root:has(.v3 .sheet.expanded){--sheet-time:340ms;--sheet-radius:0px}
+  :root:has(.v3 .sheet.expanded){--sheet-time:250ms;--sheet-radius:0px}
   ::view-transition-group(asset-preview){
     z-index:1;overflow:clip;background:white;
     animation-duration:var(--sheet-time);
     animation-timing-function:cubic-bezier(.22,.75,.18,1);
     border-radius:var(--sheet-radius);
-    box-shadow:0 15px 65px #16264924,0 1px 5px #16264912;
+    box-shadow:0 5px 18px #191b2014;
   }
   ::view-transition-image-pair(asset-preview){
     overflow:clip;border-radius:inherit;isolation:isolate;

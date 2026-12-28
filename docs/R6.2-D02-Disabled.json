@@ -1,0 +1,16 @@
+{
+  "schema": "readiness.checklist.v1",
+  "enabled": false,
+  "source": null,
+  "license": null,
+  "verified": false,
+  "child": "SPEC-01/TFP_LP-PILOT",
+  "external": false,
+  "import": false,
+  "compute": false,
+  "owner_display": false,
+  "materials": false,
+  "export": false,
+  "delegate_summary": false,
+  "fees": 0
+}

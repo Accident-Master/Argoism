@@ -2,6 +2,7 @@ import React,{useState} from "react";
 import {roles,states,service} from "./service.js";
 import "./team.css";
 
+import {Scoped} from "./Scoped.jsx";
 function Roles({value,change}) {
   return <select aria-label="成员角色" value={value} onChange={e=>change(e.target.value)}>
     {["researcher","assistant","reviewer"].map(r=><option key={r} value={r}>{roles[r]}</option>)}
@@ -23,6 +24,7 @@ function Manage({members,post}) {
 function Assignment({members,sessions,post,run,api}) {
   const [pr,setPr]=useState(false);
   const [who,setWho]=useState(""),[title,setTitle]=useState(""),[sid,setSid]=useState("");
+  const [dest,node]=useState(""),[cols,fields]=useState(""),[admin,restrict]=useState(false);
   const [shares,setShares]=useState([]),[hours,setHours]=useState(24);
   const select=id=>run(async()=>{
     const s=sessions.find(x=>x.session_id===id);
@@ -50,11 +52,20 @@ function Assignment({members,sessions,post,run,api}) {
       {s.capability&&<><label>授权列（含键，逗号分隔）<input value={s.columns} onChange={e=>patch(i,"columns",e.target.value)}/></label>
         <label>键筛选 JSON，空数组表示全部行<input value={s.filters} onChange={e=>patch(i,"filters",e.target.value)}/></label>
         <button onClick={()=>setShares([...shares,{...s,capability:""}])}>另加权限</button></>}</article>)}
+    <details><summary>由指定计算节点自动完成</summary>
+    <label>配对目的地<input placeholder="node:…" value={dest} onChange={e=>node(e.target.value.trim())}/></label>
+    <label>汇总一列或分析两列相关性<input placeholder="字段名，英文逗号分隔" value={cols} onChange={e=>fields(e.target.value)}/></label>
+    <label><input type="checkbox" checked={admin} onChange={e=>restrict(e.target.checked)}/>仅管理员查看结果</label>
+    </details>
     <button disabled={!title.trim()||!who||!sid||hours<=0} onClick={()=>run(async()=>{
       const selected=shares.filter(s=>s.capability).map(s=>({snapshot_id:s.snapshot_id,capability:s.capability,
-        selector:{destination:"local",purpose:s.purpose,columns:s.columns.split(",").map(x=>x.trim()),key_filters:JSON.parse(s.filters)}}));
-      await post({action:"assign",member:who,title,session:sid,assistant_pr:pr,expires_at:new Date(Date.now()+hours*3600000).toISOString(),shares:selected},true);
-      setTitle("");setPr(false);
+        selector:{destination:dest||"local",purpose:s.purpose,columns:s.columns.split(",").map(x=>x.trim()),key_filters:JSON.parse(s.filters)}}));
+      const names=cols.split(",").map(x=>x.trim()).filter(Boolean);
+      if((names.length||admin)&&!dest)throw Error("请先指定已配对的节点");
+      if(dest&&(!names.length||names.length>2))throw Error("请指定一至两列");
+      const auto=dest?{programs:[[names.length===1?"summary":"correlation",names]],results:admin?"admin":"member"}:{};
+      await post({action:"assign",...auto,member:who,title,session:sid,assistant_pr:pr,expires_at:new Date(Date.now()+hours*3600000).toISOString(),shares:selected},true);
+      setTitle("");setPr(false);node("");fields("");restrict(false);
     })}>分派任务</button></section>
 }
 
@@ -134,6 +145,7 @@ export function Team({act,busy,onBoard,onReset,initial=""}) {
     </section>
     {board?.members&&<><Manage members={board.members} post={post}/><Assignment members={board.members} sessions={sessions} api={api} post={post} run={act}/></>}
     {board&&<><section className="panel"><h2>任务与共享资料</h2>
+      {board.requests?.map((row,i)=><p key={i}>范围申请　{row.task}　{row.requested.purpose} · {row.requested.fields.join("、")}</p>)}
       {board.tasks.map(t=><article key={t.id}><b>{t.title} · {states[t.state]}</b> · {t.purpose} · 到期 {new Date(t.expires_at).toLocaleString()}
         <p>工作区 {t.workspace_id}{t.assistant_pr?" · 已允许助理提出 Data PR":""}</p><details><summary>查看范围</summary><pre>{JSON.stringify(t.shares,null,2)}</pre></details>
         {!["human","agent"].includes(board.role)&&["open","submitted"].includes(t.state)&&<div className="actions">
@@ -141,6 +153,7 @@ export function Team({act,busy,onBoard,onReset,initial=""}) {
           <button onClick={()=>confirm("同时终止本任务的所有委托？")&&post({action:"cancel",target:t.id})}>撤销任务</button></>:
           <><button onClick={()=>post({action:"human",task:t.id})}>进入任务</button>
           {board.role!=="reviewer"&&<button onClick={()=>post({action:"agent",task:t.id})}>委托我的 Agent</button>}</>}</div>}
+        {task?.task===t.id&&t.research&&<Scoped key={task.task} task={task} t={t}/>}
         {task?.task===t.id&&task.grants.map((g,i)=><button key={g.grant_id||i} onClick={()=>act(async()=>{
           setData(await service(task.token)("/snapshots/"+g.snapshot_id))
         })}>查看获准版本 {g.snapshot_id.slice(0,8)}</button>)}</article>)}

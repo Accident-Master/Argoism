@@ -37,15 +37,63 @@ def create_app(instance, *, before_publish_commit=None, node_pair=None, node_bin
         with worker(ledger), gateway(ledger, node_pair, node_bind, node_port):
             from argoism.study_service import start_worker
             stop = start_worker(ledger) if not ledger.team else None
+            from argoism.harness import start
+            close = start(ledger) if not ledger.team else None
+            from argoism.research_flow import start as research_start
+            finish = research_start(ledger) if not ledger.team else None
+            from argoism.r3_coordinator import start as r3_start
+            finish_r3 = r3_start(ledger) if not ledger.team else None
+            from argoism.r4_coordinator import start as r4_start
+            finish_r4 = r4_start(ledger) if not ledger.team else None
+            from argoism.r5_pilot import start as r5_start
+            finish_r5 = r5_start(ledger) if not ledger.team else None
+            from argoism.r61 import start as start61
+            close61=start61(ledger) if not ledger.team else None
+            from . import material62
+            workspace=(app.state.owner64,app.state.workspace64) if hasattr(app.state,"owner64") else None
+            end_paper=material62.start(ledger,workspace) if getattr(app.state,'native',None) else None
             try:
                 yield
             finally:
+                if end_paper:end_paper()
+                if close61:close61()
+                if finish_r5:
+                    finish_r5()
+                if finish_r4:
+                    finish_r4()
+                if finish_r3:
+                    finish_r3()
+                if finish:
+                    finish()
+                if close:
+                    close()
                 if stop:
                     stop()
 
     app = FastAPI(title="Argoism", lifespan=lifespan)
+    @app.middleware("http")
+    async def desktop_scope(request, next_handler):
+        native=getattr(app.state,"native",None)
+        origin=request.headers.get("origin")
+        host=request.headers.get("host")
+        if native:
+            expected="127.0.0.1:"+str(native["port"])
+            if host!=expected or (origin and origin!="http://"+expected) or request.headers.get("sec-fetch-site")=="cross-site":
+                return JSONResponse({"message":"本机来源不匹配"},403)
+        elif origin and origin!="http://"+host:
+            return JSONResponse({"message":"来源不匹配"},403)
+        res=await next_handler(request)
+        if request.url.path.startswith("/api/"):
+            res.headers["Cache-Control"]="no-store"
+        if native:
+            res.headers["Content-Security-Policy"]="frame-ancestors 'none'; frame-src 'none'; connect-src 'self'; object-src 'none'; base-uri 'none'"
+        return res
+
     app.state.ledger = ledger
     app.state.before_publish_commit = before_publish_commit
+    if not ledger.team:
+        from argoism.live_contracts import LocalLiveBroker
+        app.state.live = LocalLiveBroker(ledger.root)
 
     @app.exception_handler(Problem)
     def problem_response(request, error):
@@ -107,12 +155,33 @@ def create_app(instance, *, before_publish_commit=None, node_pair=None, node_bin
     from argoism.mixed_routes import router as mixed_router
     app.include_router(mixed_router)
     from argoism.team import router as team_router
+    from . import team63  # register scoped team intents
     app.include_router(team_router)
     from argoism.handoff import router as handoff_router
     app.include_router(handoff_router)
     if not ledger.team:
         from argoism.study_routes import router as studies
         app.include_router(studies)
+        from argoism.harness_routes import router as harness
+        app.include_router(harness)
+        from argoism.research_v3 import router as v3
+        app.include_router(v3)
+        from argoism.r3_routes import router as r3
+        app.include_router(r3)
+        from argoism.r4_routes import router as r4
+        app.include_router(r4)
+        from argoism.r5_routes import router as r5
+        from fastapi import Depends
+        from .material62 import disclosure_guard
+        app.include_router(r5,dependencies=[Depends(disclosure_guard)])
+        from argoism.live_routes import router as live
+        app.include_router(live)
+        from .account62 import router as account_router
+        app.include_router(account_router)
+        from .material62 import router as paper
+        app.include_router(paper)
+        from argoism.r6 import router as research
+        app.include_router(research)
     assets = Path(__file__).resolve().parents[1] / "frontend" / "dist"
     if (assets / "index.html").is_file():
         app.mount("/ui", StaticFiles(directory=assets, html=True), name="ui")

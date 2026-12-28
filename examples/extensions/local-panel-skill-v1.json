@@ -1,0 +1,21 @@
+{
+  "kind": "skill",
+  "name": "A0 面板缺失与描述性核对工作流",
+  "version": "1.0",
+  "description": "检查面板主键唯一性与变量缺失计数，生成可复核摘要，不适用因果推断。",
+  "author": "Argoism 示例组",
+  "source": "local://examples/extensions/local-panel-skill",
+  "commit": "example-panel-skill-v1-00000001",
+  "project": "SPEC-01",
+  "license": "本地虚构教学样例（MIT 声明，不含外部钩子）",
+  "permissions": ["guidance.read"],
+  "checks": ["log", "missing_summary"],
+  "rules": [
+    {
+      "id": "example:panel-missing-check",
+      "title": "缺失观测显式计数规则",
+      "summary": "汇总任何探索统计量前须报告完整观测数与缺失跳过行数，不得静默插补。"
+    }
+  ],
+  "knowledge": "本工作流用于指导 A0 面板探索分析：1) 核对主键 (code, year) 无重复；2) 计算描述性统计量前显式记录缺失值数量；3) 仅输出汇总统计，不自动声明因果识别。"
+}

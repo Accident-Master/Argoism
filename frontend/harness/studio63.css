@@ -1,0 +1,51 @@
+.hd:has(.nav63){position:relative}
+.nav63{display:flex;align-items:center;gap:10px;justify-content:flex-end;margin:8px 0}
+.nav63 button{margin-right:auto}
+.nav63 select{font-size:.8rem;width:auto;min-width:110px}
+.hd:has(.studio63) .nav63{position:absolute;right:0;top:20px;margin:0;z-index:1}
+.studio63.rd{color:#202428;padding:0 2px 2rem;min-height:64vh}
+.studio63 :is(.line63,.summary63,.progress63){display:flex;gap:10px;align-items:center}
+.studio63 .line63{flex-wrap:wrap}
+.studio63 .bar63{min-height:42px;padding-right:160px;gap:12px}
+.studio63 :is(.bar63,.hint63,.clients63) button,.studio63 .recent63{border:0;background:transparent;box-shadow:none}
+.studio63 .bar63 strong,.studio63 .bar63 button:first-child{font-size:1rem;font-weight:550;color:#222529}
+.studio63 .bar63 button:not(:first-child){color:#59636e}
+.studio63 .bar63 span,.studio63 [role=alert]{color:#92531b}
+.studio63 .new63{max-width:800px;width:92%;margin:clamp(52px,11vh,132px) auto 20px}
+.studio63 h1{font-size:1.35rem;line-height:1.5;font-weight:570;letter-spacing:-.02em;margin:0}
+.studio63 .new63 h1{font-size:1.7rem;margin-bottom:22px}
+.studio63 .compose63{border:1px solid #d5d9df;border-radius:18px;padding:18px 18px 14px;background:white;box-shadow:0 4px 16px #17213007;transition:border-color .15s,box-shadow .15s}
+.studio63 .compose63:focus-within{border-color:#8193a3;box-shadow:0 0 0 3px #405a7210}
+.studio63 .compose63 textarea{width:100%;box-sizing:border-box;border:0;outline:none;background:none;box-shadow:none;resize:vertical;font:inherit;font-size:1.04rem;line-height:1.6;padding:1px 4px;min-height:90px}
+.studio63 .compose63 textarea::placeholder{color:#7a838c}
+.studio63 .compose63 [hidden]{display:none}
+.studio63 .compose63 select{max-width:52%;font-size:.8rem;background-color:#f7f8f9;border-color:transparent}
+.studio63 .compose63 button:not(.primary){background:#fff;border:1px solid #e1e4e8}
+.studio63 .primary{background:#20272d;color:white;padding-inline:18px;border-color:#20272d;border-radius:9px}
+.studio63 .compose63 .primary{margin-left:auto;min-height:38px}
+.studio63 .primary:hover:not(:disabled){background:#35485a}
+.studio63 .primary:disabled{background:#e7eaec;color:#747e87;border-color:transparent;opacity:1}
+.studio63 .hint63{justify-content:space-between;margin:7px 2px 1.9rem;color:#636e78}
+.studio63 small,.studio63 .clients63,.studio63 .empty63{font-size:.8rem;color:#66717c}
+.studio63 :is(.bar63,.hint63,.clients63) button:hover,.studio63 .recent63:hover{background:#f2f4f6}
+.studio63 .recent63{display:flex;align-items:center;justify-content:space-between;gap:20px;border-bottom:1px solid #ebedef;text-align:left;font-size:.93rem;width:100%;padding:15px 6px;border-radius:5px}
+.recent63 small{flex:none}
+.recent63 span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.studio63 h2{font-size:.98rem;font-weight:560}
+.studio63 .clients63{margin-top:34px}
+.studio63 summary{cursor:pointer;padding-block:8px}
+.studio63 .summary63{margin:20px 0;justify-content:space-between;gap:18px}
+.studio63 .summary63 .line63{flex:none}
+.studio63 .progress63{font-size:.82rem;color:#425568;margin-top:7px}
+.studio63 .progress63 i{width:7px;height:7px;border-radius:50%;background:#778896}
+.studio63 .progress63[data-active=true] i{background:#207866}
+.studio63 .note63{padding:10px;border:1px solid #dde2e6;background:white;border-radius:13px}
+.studio63 .note63 input{flex:1;min-width:110px;border-color:transparent;box-shadow:none}
+.studio63 .note63 button[aria-pressed=true]{background:#e7eef2}
+.studio63 .audit63{margin-block:10px;color:#55616d;font-size:.82rem}
+.studio63 pre{white-space:pre-wrap;word-break:break-word;max-height:38vh;overflow:auto}
+.studio63 aside{font-size:.85rem}
+.studio63 :focus-visible{outline:2px solid #59778b;outline-offset:2px}
+.studio63 :is(.rd-board button,.recent63,.note63 button){transition:color .14s,background-color .14s,border-color .14s}
+@media(max-width:1150px){.studio63 .rd-grid{grid-template-columns:minmax(0,1fr)}.studio63 .new63{width:97%;margin-top:6vh}.studio63 .summary63{margin:12px 0}.studio63 .rd-grid aside{max-height:none}.studio63 .rd-canvas{height:33vh}}
+@media(prefers-reduced-motion:reduce){.studio63 *{transition:none!important;animation:none!important;scroll-behavior:auto!important}}

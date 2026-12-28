@@ -28,7 +28,7 @@ export function Mixed({api,act,busy}){
   return <div className="mix">
     <section className="panel">
       <h2>从访谈到城市年度面板</h2>
-      <p>仅限合法公开或虚构的 A0 资料。禁止上传真实敏感访谈。J2 未启用。</p>
+      <p>仅公开或虚构 A0，禁传敏感访谈。J2 未启用。</p>
       <Act primary ctx={ctx} success="已读取研究记录" action={()=>reload()}>读取研究记录</Act>
       {data && <>
         {!data.panels.length?<p>请在资产目录导入 D1 城市年度面板。</p>:<>

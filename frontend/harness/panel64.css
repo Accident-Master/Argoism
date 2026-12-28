@@ -1,0 +1,36 @@
+.hd .panel64{max-width:930px;margin:auto;padding:22px 24px 80px;color:#242827;line-height:1.55;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.panel64 .p64head,.panel64 .p64row,.panel64 .p64foot,.panel64 .p64flow{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.panel64 .p64head{padding-right:135px;font-size:13px;color:#666e69}
+.panel64 .p64head button{margin-left:auto;border:0;background:transparent}
+.hd .panel64 h1{font-size:27px;letter-spacing:.01em;margin:28px 0 3px;font-weight:600}
+.hd .panel64 h2{font-size:17px;font-weight:600;margin:10px 0}
+.hd .panel64 p{color:#626966;font-size:14px;margin:6px 0 14px}
+.hd .panel64 :is(fieldset,section){border:1px solid #e2e5e3;border-radius:16px;padding:16px 26px;min-width:0;margin:0;background:#fff;box-shadow:0 3px 10px #16221a05;animation:enter64 .19s ease-out}
+.hd .panel64 hr{border:none;border-top:1px solid #e9ebe9;margin:22px 0}
+.hd .panel64 .p64row{margin:14px 0 18px}
+.hd .panel64 :is(input:not([type=checkbox]),select,button,input::file-selector-button){background:#fff;border:1px solid #dcdedc;color:#282b29;font:inherit;font-size:14px;padding:8px 13px;border-radius:9px;min-width:0;max-width:100%;height:auto;transition:background .14s,border-color .14s}
+.hd .panel64 .p64row :is(input:not([type=checkbox]),select){flex:1;min-width:135px}
+.hd .panel64 :is(button:not(:disabled):hover,input::file-selector-button:hover){background:#f3f5f3;border-color:#a0aaa2}
+.hd .panel64 button:disabled{opacity:.46;cursor:default}
+.hd .panel64 button.go64{background:#222b28;color:white;border-color:transparent;padding:10px 21px}
+.hd .panel64 button.go64:hover:not(:disabled){background:#34453f}
+.hd .panel64 .p64head button{border:none}
+.hd .panel64 input[type=file]{display:block;width:100%;padding:10px;background:#f8f9f8;border:1px dashed #dcdedc;margin:12px 0}
+.hd .panel64 input::file-selector-button{cursor:pointer;margin-right:15px}
+.hd .panel64 label{display:inline-flex;align-items:center;gap:7px;font-size:14px;cursor:pointer;color:#454c48}
+.hd .panel64 input[type=checkbox]{margin:0;width:16px;height:16px;accent-color:#305d4e}
+.hd .panel64 .p64foot{border-top:1px solid #ebeeeb;padding:16px 0 2px;margin-top:20px}
+.hd .panel64 .p64foot p{margin:0 auto 0 0}
+.hd .panel64 .p64flow{gap:4px;margin:22px 0}
+.hd .panel64 .p64flow>div{flex:1;background:#f5f6f5;font-size:14px;padding:16px 6px;text-align:center;border-radius:6px}
+.panel64 .p64flow small,.panel64 .p64flow strong{display:block;font-size:14px;color:#676d69}
+.panel64 .p64flow strong{font-size:22px;font-weight:500;color:#212624}
+.hd .panel64 div[data-step=done]{color:#245840;background:#edf5ef}
+.hd .panel64 div[data-step=running]{background:#273830;color:white}
+.hd .panel64 details{overflow:auto;max-height:340px;margin:18px 0;font-size:14px}
+.hd .panel64 summary{cursor:pointer}
+.hd .panel64 :is(th,td){white-space:nowrap;font-size:13px;text-align:right;padding:7px}
+.hd .panel64 .p64continue{float:right}
+.hd .panel64 [role=alert]{color:#913c26;margin:14px 0}
+@keyframes enter64{from{opacity:.65;transform:translateY(3px)}}
+@media(prefers-reduced-motion:reduce){.hd .panel64 *{animation:none!important;transition:none!important}}

@@ -1,6 +1,7 @@
 import React, {useEffect, useRef, useState} from "react";
 import {createRoot} from "react-dom/client";
 
+import {Harness} from "./harness/Desk.jsx";
 import {Studies} from "./desktop/Studies.jsx";
 import {CDA} from "./cda.jsx";
 import {StataAnalysis, StataLocks, StataResult} from "./stata.jsx";
@@ -14,11 +15,13 @@ import {Shell} from "./desktop/Shell.jsx";
 import {Asset} from "./desktop/Asset.jsx";
 import {MemberDesk,Catalog} from "./desktop/Work.jsx";
 import {service} from "./team/service.js";
+import "./desktop/controls.css";
 import {confirmPublication,validCandidate} from "./desktop/data.js";
 
-function Workspace(){
+import {Account,Devices} from "./desktop/Account.jsx";
+function Workspace({account}){
   const [entry,setEntry]=useState({version:0});
-  return <App key={entry.version} entry={entry} reset={next=>setEntry({...next,version:entry.version+1})}/>;
+  return <App key={entry.version} entry={account?{...entry,ownerKey:account.key,account}:entry} reset={next=>setEntry({...next,version:entry.version+1})}/>;
 }
 
 function format(value) {
@@ -38,7 +41,78 @@ function App({entry,reset}) {
   const restricted=team&&team.role!=="owner";
   const request=useRef(0), sequence=useRef(0),dirty=useRef(false);
   const teamLogin=entry.teamKey!==undefined;
+  const [research,selectResearch]=useState("");
+  const [v3State,setV3State]=useState({form:{},dirty:false,runId:"",pendingSkill:null,openSection:null,v2RunId:""});
+  const setV3Form=(updater,isDirty)=>{
+    setV3State(prev=>{
+      const nextForm=typeof updater==="function"?updater(prev.form):{...prev.form,...updater};
+      return {...prev,form:nextForm,dirty:isDirty!==undefined?isDirty:true};
+    });
+  };
+  const v3Bridge={
+    state:v3State,
+    setForm:setV3Form,
+    setDirty:flag=>setV3State(prev=>({...prev,dirty:Boolean(flag)})),
+    selectRun:runId=>setV3State(prev=>({...prev,runId:runId||"",v2RunId:""})),
+    clearPendingSkill:()=>setV3State(prev=>({...prev,pendingSkill:null})),
+    setOpenSection:val=>setV3State(prev=>({...prev,openSection:val})),
+    useSkillInResearch:({skillId,skillName,skillVersion,project,isPilot})=>{
+      setV3State(prev=>{
+        if(prev.dirty){
+          return {...prev,openSection:true,runId:"",pendingSkill:{skillId,skillName,skillVersion,project,isPilot}};
+        }
+        const nextMethod=isPilot?prev.form.method:null;
+        return {
+          ...prev,openSection:true,runId:"",pendingSkill:null,
+          form:{
+            ...prev.form,
+            method:nextMethod,
+            skill:skillId,
+            explore:!isPilot,
+            binding:isPilot?"pilot":(nextMethod?(prev.form.binding||"inspiration_only"):"none"),
+            project:prev.form.project||"SPEC-01",
+          },
+        };
+      });
+      go(13);
+    },
+    openRunInResearch:(runId,targetMode="v3")=>{
+      if(targetMode==="v2"){
+        setV3State(prev=>({...prev,openSection:false,v2RunId:runId,runId:""}));
+      }else{
+        setV3State(prev=>({...prev,openSection:true,runId:runId,v2RunId:""}));
+      }
+      go(13);
+    },
+  };
+  const [ownerId, setOwnerId] = useState("");
+  const [liveParams,setLiveParams]=useState(()=>{
+    const q=new URLSearchParams(location.search);
+    return {
+      live:q.get("live")==="1",
+      study:q.get("study")||"",
+      intent:q.get("intent")||"",
+      alias:q.get("alias")||"",
+      req:q.get("req")||"",
+      windowId:q.get("window")||"",
+      instanceId:q.get("instance")||"",
+    };
+  });
+  const [liveFocusTick,setLiveFocusTick]=useState(0);
   const [page,setPage]=useState(teamLogin?9:0);
+  useEffect(()=>{
+    const host=window.chrome?.webview;
+    const route=e=>{
+      if(typeof e.data!=="string"||!e.data.startsWith(location.origin+"/ui/"))return;
+      const url=new URL(e.data),q=url.searchParams;
+      if(q.get("instance")!==liveParams.instanceId||q.get("window")!==liveParams.windowId)return;
+      setLiveParams({...liveParams,study:q.get("study")||"",intent:q.get("intent")||"",req:q.get("req")||"",alias:q.get("alias")||""});
+      window.history.replaceState(null,"",url.href);
+      if(ownerId){setPage(13);setSettings(false);setLiveFocusTick(x=>x+1)}
+    };
+    host?.addEventListener("message",route);
+    return ()=>host?.removeEventListener("message",route);
+  },[liveParams,ownerId]);
   const [settings,setSettings]=useState(!teamLogin);
   const [token,setToken]=useState(entry.ownerKey||"");
   const [notice, setNotice] = useState("");
@@ -47,7 +121,7 @@ function App({entry,reset}) {
   const [name, setName] = useState("");
   const [uploads, setUploads] = useState(null);
   const [importMetadata, setImportMetadata] = useState(null);
-  const [synthetic, setSynthetic] = useState(true);
+  const [synthetic, setSynthetic] = useState(null);
   const [source, setSource] = useState("");
   const [keys, setKeys] = useState("city_id,year");
   const [query, setQuery] = useState("");
@@ -69,9 +143,27 @@ function App({entry,reset}) {
   const [sessions, setSessions] = useState(null);
   const [delegation, setDelegation] = useState(null);
   const [delegations, setDelegations] = useState([]);
-  const [ownerId, setOwnerId] = useState("");
+
+
+  useEffect(()=>{
+    if(!ownerId||team||!liveParams.live||liveParams.study)return;
+    let alive=true,timer;
+    async function watchFocus(){
+      try{
+        const ov=await api("/live/overview");
+        if(!alive)return;
+        window.dispatchEvent(new CustomEvent("argo-live-overview",{detail:ov}));
+        // Overview is observational. Only an explicit native navigation changes the page.
+      }catch{}
+      if(alive)timer=setTimeout(watchFocus,2200);
+    }
+    watchFocus();
+    return ()=>{alive=false;clearTimeout(timer);};
+  },[ownerId,team,liveParams,page]);
   const [city, setCity] = useState("");
+  const [keyRangeExpr, setKeyRangeExpr] = useState("");
   const [columns, setColumns] = useState("city_id,year,gdp");
+  const [authGrants, setAuthGrants] = useState([]);
   const [input, setInput] = useState(null);
   const [downloadInput, setDownloadInput] = useState(null);
   const [allowCompute, setAllowCompute] = useState(true);
@@ -91,8 +183,8 @@ function App({entry,reset}) {
   const [formatVerification, setFormatVerification] = useState(null);
   const [replacement, setReplacement] = useState(null);
 
-  async function api(path, body, method = body === undefined ? "GET" : "POST", idempotencyKey) {
-    const headers = {};
+  async function api(path, body, method = body === undefined ? "GET" : "POST", idempotencyKey,extra={}) {
+    const headers = {...extra};
     if (token) headers.Authorization = "Bearer " + token.trim();
     if (method === "POST") headers["Idempotency-Key"] = idempotencyKey || body?.idempotency_key || crypto.randomUUID();
     if (body !== undefined && !(body instanceof FormData)) {
@@ -100,6 +192,7 @@ function App({entry,reset}) {
       body = JSON.stringify(body);
     }
     const result = await fetch("/api/v1" + path, {method, headers, body});
+    if(result.status===401&&entry.account)entry.account.exit();
     const value = await result.json();
     if (!result.ok) {
       const sheet = value.error_code === "RESEARCH_INVALID" ?
@@ -125,7 +218,10 @@ function App({entry,reset}) {
     let active=true;
     api("/identity").then(me=>{
       if(!active)return;
-      if(me.kind==="owner")setOwnerId(me.principal_id);
+      if(me.kind==="owner"){
+        setOwnerId(me.principal_id);
+        if(liveParams.live){setPage(13);setSettings(false);}
+      }
       else {setError(true);setNotice("请用负责人凭证连接，或在团队协作中进入任务。");setToken("")}
     }).catch(()=>{if(active)setOwnerId("")});
     return ()=>{active=false};
@@ -171,11 +267,11 @@ function App({entry,reset}) {
     setDictionary(data);setGrant(g.id);setHistory(null);setSettings(false);setPage(10);
   }
   function changeOwner(v){
-    if(token&&ownerId){reset({ownerKey:v});return}
+    if(token&&ownerId){if(page===12&&!leave())return;reset({ownerKey:v});return}
     setToken(v);setOwnerId("");invalidate();setDelegation(null);
   }
   function changeTeam(v){
-    if(token||team){reset({teamKey:v});return}
+    if(token||team){if(page===12&&!leave())return;reset({teamKey:v});return}
     setTask(null);setBoard(null);
   }
   function connected(board,active,credential){
@@ -205,7 +301,7 @@ function App({entry,reset}) {
     if (spec.name) setName(spec.name);
     if (spec.source_note) setSource(spec.source_note);
     if (spec.key_spec?.key_fields) setKeys(spec.key_spec.key_fields.join(","));
-    if (typeof spec.synthetic === "boolean") setSynthetic(spec.synthetic);
+    setSynthetic(null);
   }
 
   async function newChange() {
@@ -287,9 +383,42 @@ function App({entry,reset}) {
     clearRunInputs();
   }
 
+  async function loadAuthGrants() {
+    try {
+      const res = await api("/research-v3/authorized-sources");
+      setAuthGrants(res.sources || []);
+    } catch { /* ignore when restricted */ }
+  }
+
+  function parseExtraKeyFilters() {
+    const out = [];
+    if (city) out.push({field: "city_id", operator: "eq", value: city});
+    const raw = keyRangeExpr.trim();
+    if (!raw) return out;
+    if (raw.startsWith("[")) {
+      return [...out, ...JSON.parse(raw)];
+    }
+    for (const part of raw.split(/[;；]/).map(s => s.trim()).filter(Boolean)) {
+      const mBetween = part.match(/^([A-Za-z0-9_.\u4e00-\u9fa5-]+)\s*(?::|between)?\s*(-?\d+(?:\.\d+)?)\s*(?:\.\.|,|~|到|to)\s*(-?\d+(?:\.\d+)?)$/i);
+      if (mBetween) {
+        const toScalar = v => /^-?\d+$/.test(v) ? Number(v) : v;
+        out.push({field: mBetween[1], operator: "between", value: [toScalar(mBetween[2]), toScalar(mBetween[3])]});
+        continue;
+      }
+      const mEq = part.match(/^([A-Za-z0-9_.\u4e00-\u9fa5-]+)\s*(?:=|==|:)\s*(.+)$/);
+      if (mEq) {
+        const valRaw = mEq[2].trim();
+        out.push({field: mEq[1], operator: "eq", value: /^-?\d+$/.test(valRaw) ? Number(valRaw) : valRaw});
+        continue;
+      }
+      throw Error("主键范围筛选格式示例：period: 2019..2022 或 period=2020");
+    }
+    return out;
+  }
+
   function selector() {
     return {schema_version: 1, type: "table", columns: columns.split(",").map(x => x.trim()).filter(Boolean),
-      key_filters: city ? [{field: "city_id", operator: "eq", value: city}] : [],
+      key_filters: parseExtraKeyFilters(),
       purpose, destination: "local", limit: null};
   }
 
@@ -305,6 +434,7 @@ function App({entry,reset}) {
       if (capability === "compute") setInput(record);
       else setDownloadInput(record);
     }
+    await loadAuthGrants();
   }
 
   async function readRun(identifier) {
@@ -347,8 +477,9 @@ function App({entry,reset}) {
         <button onClick={()=>reset({})}>退出当前身份</button></section>}
       {!restricted&&<>
       {settings && <section className="panel settingsPanel" aria-label="设置与备份">
+        {entry.account?<><Devices account={entry.account}/><div className="actions"><button disabled={busy} onClick={()=>act(async()=>setBackup(await api("/backups",{})),"备份完成")}>创建一致备份</button></div></>:<>
         <h2>{isTeam?"连接团队空间":"连接个人空间"}</h2>
-        <p className="muted">{isTeam?"成员及审核人员请从团队协作进入。":"首次使用请初始化个人空间。已有空间请使用实例目录中的 owner.token。"}</p>
+        <p className="muted">{isTeam?"成员及审核人员请从团队协作进入。":"首次使用请初始化，已有空间用 owner.token 连接。"}</p>
         <Field label="Owner 凭证"><input type="password" autoComplete="off" value={token} autoFocus={entry.ownerKey!==undefined} onChange={e=>changeOwner(e.target.value)}/></Field>
         <div className="actions">
           {!isTeam&&<button disabled={busy} onClick={() => act(async () => {
@@ -359,12 +490,12 @@ function App({entry,reset}) {
             if (!result.ok) throw Error("初始化失败，请核对实例状态");
             setOwnerId((await result.json()).owner_id);
           }, "个人空间已就绪")}>初始化个人空间</button>}
-          <button onClick={()=>act(async()=>{const me=await api("/identity");if(me.kind!=="owner")throw Error("请使用负责人凭证");setOwnerId(me.principal_id);setSettings(false);setPage(11)},"已连接研究空间")}>进入工作台</button>
+          <button onClick={()=>act(async()=>{const me=await api("/identity");if(me.kind!=="owner")throw Error("请使用负责人凭证");if(!leave())return;setOwnerId(me.principal_id);setSettings(false);setPage(isTeam?11:13)},"已连接研究空间")}>进入工作台</button>
           <button disabled={busy} onClick={() => act(async () => setBackup(await api("/backups", {})), "备份完成")}>创建一致备份</button>
         </div>
-        <small>已启用 A0 CSV 的 CDA 对齐。P-Secure、J2 与 P0c 当前禁用。</small>
+        </>}<small>仅 A0 · CSV 可对齐 · P-Secure、J2、P0c 已禁用</small>
         {backup && <p>备份 <code>{backup.backup_path}</code> · {backup.size_bytes} 字节</p>}
-        <h2>本机 Stata</h2>
+        <h2 className="section-break">本机 Stata</h2>
         <div className="actions">
           <button disabled={busy} onClick={() => act(async () => {
             setStataEnvironment(null); setStataEnvironment(await api("/stata/environment"));
@@ -376,24 +507,40 @@ function App({entry,reset}) {
         <Field label="Stata 可执行文件路径（留空自动发现）"><input value={stataExecutable} onChange={e=>setStataExecutable(e.target.value)}/></Field>
         {stataEnvironment && <p>Stata/{stataEnvironment.edition} {stataEnvironment.version} · 已就绪 · {stataEnvironment.source}</p>}
       </section>}
+      {page>=13&&!isTeam&&(ownerId?<Harness key={`${ownerId}:${page}`} {...{api,go,page,research,selectResearch,v3Bridge,liveParams,liveFocusTick,settings}} open={id=>act(()=>showAsset(id))}
+        bundle={async id=>{
+          const response=await fetch("/api/v1/harness/"+id+"/bundle",{headers:{Authorization:"Bearer "+token.trim()}});
+          if(!response.ok)throw Error("证据包读取失败");
+          const a=document.createElement("a");a.href=URL.createObjectURL(await response.blob());a.download=id+".zip";a.click();
+          setTimeout(()=>URL.revokeObjectURL(a.href),5000)
+        }}
+        r3Bundle={async id=>{
+          const response=await fetch("/api/v1/r3/tasks/"+id+"/bundle",{headers:{Authorization:"Bearer "+token.trim()}});
+          if(!response.ok)throw Error("研究报告包读取失败");
+          const a=document.createElement("a");a.href=URL.createObjectURL(await response.blob());a.download="r3-"+id.slice(0,8)+".zip";a.click();
+          setTimeout(()=>URL.revokeObjectURL(a.href),5000)
+        }}
+        r4Bundle={async id=>{
+          const response=await fetch("/api/v1/r4/rounds/"+id+"/bundle",{headers:{Authorization:"Bearer "+token.trim()}});
+          if(!response.ok)throw Error("R4 报告包读取失败");
+          const a=document.createElement("a");a.href=URL.createObjectURL(await response.blob());a.download="r4-"+id.slice(0,8)+".zip";a.click();
+          setTimeout(()=>URL.revokeObjectURL(a.href),5000)
+        }}
+        r5Bundle={async (id,current)=>{
+          const response=await fetch("/api/v1/r5/pilots/"+id+"/bundle",{headers:{Authorization:"Bearer "+token.trim()}});
+          if(response.status===401&&entry.account)entry.account.exit();
+          if(!response.ok)throw Error("R5 证据包读取失败");
+          const blob=await response.blob();
+          if(!current())return;
+          const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="r5-"+id.slice(0,8)+".zip";a.click();
+          setTimeout(()=>URL.revokeObjectURL(a.href),5000)
+        }}/>:<button onClick={()=>setSettings(true)}>请先连接个人空间</button>)}
       {page===12&&!isTeam&&(ownerId?<Studies api={api} meta={dictionary} dirty={dirty}/>:<section className="panel">请在设置与备份中连接个人空间。</section>)}
       {page===11&&(ownerId?<Catalog api={api} open={id=>act(()=>showAsset(id))} go={go} team={isTeam} home/>:
         <section className="panel"><p>请先连接研究空间。</p><button onClick={()=>setSettings(true)}>设置连接</button></section>)}
       {page===0&&ownerId&&<Catalog api={api} open={id=>act(()=>showAsset(id))} go={go}/>}
       {page === 0 && <>
-        <section className="panel">
-          <h2>导入 A0 数据</h2>
-          <div className="grid">
-            <Field label="资产名称"><input value={name} onChange={e => setName(e.target.value)}/></Field>
-            <Field label="CSV 或 DTA"><input type="file" accept=".csv,.dta" onChange={e => setUploads(e.target.files[0])}/></Field>
-          </div>
-          <Field label="字典与导入设置 JSON（可选）"><input type="file" accept=".json"
-            onChange={e=>act(()=>chooseImportMetadata(e.target.files[0]),"导入设置已读取")}/></Field>
-          <div className="grid"><Field label="CSV 主键（逗号分隔）"><input value={keys} onChange={e=>setKeys(e.target.value)}/></Field><Field label="来源与权利"><input value={source} onChange={e=>setSource(e.target.value)}/></Field></div>
-          <label className="toggle"><input type="checkbox" checked={synthetic} onChange={e=>setSynthetic(e.target.checked)}/>虚构样本</label>
-          <button className="primary" disabled={busy || !name || !uploads || (!synthetic && !source)} onClick={() => act(importFile, "已登记并发布 V1")}>导入并封存</button>
-        </section>
-        <section className="panel">
+        <section className="panel asset-search">
           <h2>查找资产与字段</h2>
           <form className="inline" onSubmit={e => {e.preventDefault(); act(async () => setMatches((await api("/datasets?query=" + encodeURIComponent(query))).matches));}}>
             <Field label="搜索词"><input value={query} onChange={e => setQuery(e.target.value)}/></Field>
@@ -405,6 +552,19 @@ function App({entry,reset}) {
             })}>{item.name}</button></td><td>{item.variable_name || "原件"}</td><td>{format(item.unit)}</td></tr>)}
           </tbody></table>}
         </section>
+        <details className="panel asset-import">
+          <summary>导入 A0 数据</summary>
+          <div className="grid">
+            <Field label="资产名称"><input value={name} onChange={e => setName(e.target.value)}/></Field>
+            <Field label="CSV 或 DTA"><input type="file" accept=".csv,.dta" onChange={e => {setUploads(e.target.files[0]);setSynthetic(null)}}/></Field>
+          </div>
+          <details><summary>高级选项</summary><Field label="字典与导入设置 JSON（可选）"><input type="file" accept=".json"
+            onChange={e=>act(()=>chooseImportMetadata(e.target.files[0]),"导入设置已读取")}/></Field></details>
+          <div className="grid"><Field label="CSV 主键（逗号分隔）"><input value={keys} onChange={e=>setKeys(e.target.value)}/></Field><Field label="来源与权利"><input value={source} onChange={e=>setSource(e.target.value)}/></Field></div>
+          <div className="asset-class" role="group" aria-label="资料分类">{[true,false].map(v=><label key={String(v)}><input type="radio" name="a0-origin" checked={synthetic===v} onChange={()=>setSynthetic(v)}/>{v?"虚构样本":"公开 A0 资料"}</label>)}</div>
+          {(!name||!uploads||synthetic===null||(!synthetic&&!source))&&<p className="muted">请填写名称、选择文件并确认分类。公开资料须注明来源与权利。</p>}
+          <button className="primary" disabled={busy || synthetic===null || !name || !uploads || (!synthetic && !source)} onClick={() => act(importFile, "已登记并发布 V1")}>导入并封存</button>
+        </details>
       </>}
       {page === 1 && <section className="panel">
         <form className="inline" onSubmit={e => {e.preventDefault(); act(() => openSnapshot(snapshot));}}>
@@ -421,7 +581,7 @@ function App({entry,reset}) {
           </tbody></table>
           {dictionary.storage_format === "parquet" ? <FormatObjects dictionary={dictionary} busy={busy} result={formatVerification}
             inspect={() => act(async () => setFormatVerification(await api(`/formats/snapshots/${dictionary.snapshot_id}/stata-verification`)))}/>
-            : <p className="muted">原件 SHA-256 <code>{dictionary.files[0].sha256}</code></p>}
+            : <details><summary>原件 SHA-256</summary><code>{dictionary.files[0].sha256}</code></details>}
           {dictionary.asset_type === "dta" && <>
             <h3>Stata 原生字典</h3>
             <button disabled={busy} onClick={() => {setFormatOriginal(dictionary); setPage(6);}}>从此原件生成分析表</button>
@@ -462,7 +622,7 @@ function App({entry,reset}) {
         {candidates?.length === 0 && <p>当前没有待审候选。</p>}
         {candidate&&!preview&&candidate.state!=="draft"&&<p className="danger">基线或候选状态已变化。请核对当前快照后重新预演。</p>}
         {candidate?.patch?.length===1&&<button onClick={()=>act(()=>showAsset(candidate.base_snapshot_id,candidate))}>在表格中核对</button>}
-        <h2>预演 Data PR</h2>
+        <h2 className="section-break">预演 Data PR</h2>
         <div onChangeCapture={invalidate}>
         <Field label="变更类型"><select value={changeKind} onChange={e => {setChangeKind(e.target.value);setPreview(null);}}>
           <option value="patch">逐键补缺</option><option value="file">替换文件</option>
@@ -487,7 +647,7 @@ function App({entry,reset}) {
           {candidate.patch?.length!==1&&<p>本候选涉及整行、多个字段或版本结构，无法按单格对齐。请核对逐键差异。</p>}
           {!preview.research_impact&&<p>下游依赖尚未核实</p>}
           <p>{candidate.name} · 基线 V{candidate.base_version} · {candidate.kind}</p>
-          <p><code>{preview.bound_hash}</code></p>
+          <details><summary>预演摘要</summary><code>{preview.bound_hash}</code></details>
           {preview.diff.cells.length > 0 && <table><thead><tr><th>操作</th><th>主键</th><th>字段</th><th>旧值</th><th>新值</th></tr></thead><tbody>
             {preview.diff.cells.map((row,i)=><tr key={i}><td>{{insert:"整行新增",delete:"整行删除",update:"修改"}[row.operation]||row.operation}</td><td>{format(row.key)}</td><td>{row.column}</td><td>{format(row.old)}</td><td>{format(row.new)}</td></tr>)}
           </tbody></table>}
@@ -511,33 +671,66 @@ function App({entry,reset}) {
       </section>}
       {page === 3 && <>
         <section className="panel">
-          <h2>研究会话</h2>
-          <button disabled={busy} onClick={() => act(async () => setSessions((await api("/sessions")).sessions), "研究会话已载入")}>查找已有会话</button>
+          <div className="actions" style={{justifyContent:"space-between",alignItems:"center",marginTop:0}}>
+            <h2 style={{margin:0}}>研究会话</h2>
+            <div className="actions" style={{margin:0}}>
+              <button disabled={busy} onClick={() => act(async () => {
+                setSessions((await api("/sessions")).sessions);
+                await loadAuthGrants();
+              }, "已刷新")}>刷新</button>
+              <button onClick={() => { setV3State(prev => ({...prev, openSection: true})); go(13); }}>返回研究</button>
+            </div>
+          </div>
           {sessions && <ul>{sessions.map(item => <li key={item.session_id}><button disabled={busy}
             onClick={() => act(() => useSession(item), "研究会话已打开")}>打开会话 {item.purpose}</button></li>)}</ul>}
-          <div className="grid"><Field label="研究用途"><input value={purpose} onChange={e => setPurpose(e.target.value)}/></Field>
-            <Field label="探索运行策略"><select value={policy} onChange={e=>setPolicy(e.target.value)}>
-              <option value="auto_run_trusted_a0">受信 A0 自动运行</option><option value="require_confirm_each_run">每次由 Owner 确认</option>
+          <div className="grid"><Field label="用途"><input value={purpose} onChange={e => setPurpose(e.target.value)}/></Field>
+            <Field label="运行策略"><select value={policy} onChange={e=>setPolicy(e.target.value)}>
+              <option value="auto_run_trusted_a0">受信自动运行</option><option value="require_confirm_each_run">每次由 Owner 确认</option>
             </select></Field></div>
           <div className="actions"><button className="primary" disabled={busy || !purpose || !dictionary} onClick={() => act(createSession,"会话已建立")}>创建会话</button>
             <button disabled={busy || !session || !dictionary} onClick={() => act(async () => {
               const changed = await api("/sessions/" + session.session_id + "/bindings",
                 {expected_revision:session.revision, bindings:[{dataset_id:dictionary.dataset_id,snapshot_id:snapshot}]});
               setSession({...session, revision:changed.revision}); clearRunInputs();
-            }, "会话已绑定当前快照")}>改绑当前快照</button></div>
+              await loadAuthGrants();
+            }, "会话已绑定当前快照")}>绑定当前快照</button></div>
           {session && <p>工作区 <code data-testid="workspace-root">{session.workspace_root}</code></p>}
         </section>
         <section className="panel">
-          <h2>委托及授权切片</h2>
-          <div className="grid"><Field label="所选列"><input value={columns} onChange={e=>setColumns(e.target.value)}/></Field>
-            <Field label="限定城市"><input value={city} onChange={e=>setCity(e.target.value)}/></Field></div>
-          <fieldset><legend>授予的能力</legend>
+          <h2>授权切片</h2>
+          <p className="muted">{!dictionary?"请先打开资产快照":!session?"先创建或打开会话":"选择字段与权限"} · 数据授权 15 分钟，委托令牌 1 小时</p>
+          {dictionary?.columns?.length > 0 && <div style={{marginBottom:10}}>
+            <div className="actions" style={{margin:"4px 0",alignItems:"center"}}>
+              <span className="muted">{dictionary.name} V{dictionary.version} 字段：</span>
+              <button type="button" onClick={() => setColumns(dictionary.columns.map(c => c.physical_name || c.name).join(","))}>全选字段</button>
+            </div>
+            <div className="actions" style={{margin:"4px 0",gap:6}}>
+              {dictionary.columns.map(c => {
+                const colName = c.physical_name || c.name;
+                const chosen = columns.split(",").map(x => x.trim()).filter(Boolean);
+                const on = chosen.includes(colName);
+                return <button type="button" key={colName} aria-pressed={on}
+                  style={{padding:"3px 10px",borderRadius:6,border:on?"1px solid #48647c":"1px solid #CFD6E4",
+                          background:on?"#eef1f4":"#fff",color:on?"#30475a":"#424754",fontSize:".78rem"}}
+                  onClick={() => {
+                    const next = on ? chosen.filter(x => x !== colName) : [...chosen, colName];
+                    setColumns(next.join(","));
+                  }}>{on ? "✓ " : ""}{colName}{c.unit ? ` (${c.unit})` : ""}</button>;
+              })}
+            </div>
+          </div>}
+          <div className="grid"><Field label="授权字段"><input value={columns} onChange={e=>setColumns(e.target.value)}/></Field>
+            <Field label="主键筛选"><input placeholder="例如 period: 2019..2022…" value={keyRangeExpr} onChange={e=>setKeyRangeExpr(e.target.value)}/></Field>
+            <Field label="限定城市 (兼容旧版)"><input value={city} onChange={e=>setCity(e.target.value)}/></Field></div>
+          <fieldset><legend>授权范围</legend>
             <label className="toggle"><input type="checkbox" checked={allowDownload}
-              onChange={e=>setAllowDownload(e.target.checked)}/>读取并下载原始切片</label>
+              onChange={e=>setAllowDownload(e.target.checked)}/>允许下载 (download)</label>
             <label className="toggle"><input type="checkbox" checked={allowCompute}
-              onChange={e=>setAllowCompute(e.target.checked)}/>提交服务端计算</label>
+              onChange={e=>setAllowCompute(e.target.checked)}/>允许本机计算 (compute)</label>
           </fieldset>
           <div className="actions">
+            <button disabled={busy || !dictionary || !session || !ownerId || !(allowCompute || allowDownload)} className="primary"
+              onClick={() => act(() => issueGrant(ownerId), "已授予 Owner 切片")}>授权给 Owner</button>
             <button disabled={busy || !session} onClick={() => act(async () => {
               setDelegation(await api("/sessions/" + session.session_id + "/delegations",
                 {requested_scope:["catalog","data","workspace","run"], expires_at:new Date(Date.now()+3_600_000).toISOString()}));
@@ -545,12 +738,24 @@ function App({entry,reset}) {
             }, "委托令牌已签发")}>签发委托</button>
             <button disabled={busy || !dictionary || !delegation || !(allowCompute || allowDownload)}
               onClick={() => act(() => issueGrant(delegation.principal_id), "已授予委托切片")}>授权给委托</button>
-            <button disabled={busy || !dictionary || !session || !ownerId || !(allowCompute || allowDownload)}
-              onClick={() => act(() => issueGrant(ownerId), "已授予 Owner 切片")}>授权给 Owner</button>
           </div>
           {delegation?.delegate_token && <Field label="委托令牌"><input data-testid="delegate-token" type="password" readOnly value={delegation.delegate_token}/></Field>}
-          {input && <p>计算授权 <code data-testid="current-input">{JSON.stringify(input)}</code></p>}
-          {downloadInput && <p>下载授权 <code data-testid="download-input">{JSON.stringify(downloadInput)}</code></p>}
+          {input && <details><summary>计算授权 · {input.principal_id}</summary><code data-testid="current-input">{JSON.stringify(input)}</code></details>}
+          {downloadInput && <details><summary>下载授权 · {downloadInput.principal_id}</summary><code data-testid="download-input">{JSON.stringify(downloadInput)}</code></details>}
+          {authGrants.length > 0 && <div style={{marginTop:10}}>
+            <strong>已授权切片</strong>
+            <ul>{authGrants.map(g => <li key={g.grant_id}>
+              <code>{g.dataset_name} · V{g.version}</code> · <code>{g.capability}</code> · [{g.allowed_columns.join(", ")}]
+              {g.key_filters?.length ? ` · ${JSON.stringify(g.key_filters)}` : ""}
+              {!g.eligible && g.ineligible_reason ? ` · ${g.ineligible_reason}` : ""}
+              <button disabled={busy} style={{marginLeft:8}} onClick={() => act(async () => {
+                await api("/grants/" + g.grant_id + "/revoke", {});
+                if (input?.grant_id === g.grant_id) setInput(null);
+                if(downloadInput?.grant_id===g.grant_id)setDownloadInput(null);
+                await loadAuthGrants();
+              }, "授权已撤销")}>撤销授权</button>
+            </li>)}</ul>
+          </div>}
           {session && <ul aria-label="会话委托">{delegations.map(item => <li key={item.delegation_id}>
             <code>{item.delegation_id}</code> · {item.revoked_at ? "已撤销" : item.active ? "有效" : "已过期"}
             {item.active && <><button disabled={busy} onClick={() => setDelegation(item)}>选择委托</button>
@@ -568,7 +773,7 @@ function App({entry,reset}) {
         {input && input.principal_id === ownerId && (dictionary?.asset_type === "csv" || dictionary?.storage_format === "parquet") && dictionary.snapshot_id === input.snapshot_id ?
           <StataAnalysis key={input.grant_id} input={input} dictionary={dictionary} run={run} api={api} act={act} busy={busy}
             Field={Field} openRun={readRun}/> :
-          <section className="panel"><h2>Stata 受控回归</h2><p>打开 CSV 快照后，在会话中为 Owner 授予计算切片。</p></section>}
+          <section className="panel"><h2>Stata 受控回归</h2><p>CSV 快照需 Owner 计算授权。</p></section>}
         <section className="panel">
           <h2>冻结与提交</h2>
           <Field label="分析脚本"><input value={script} onChange={e=>setScript(e.target.value)}/></Field>
@@ -653,4 +858,4 @@ function App({entry,reset}) {
   </Shell>;
 }
 const coding=new URLSearchParams(location.search).get("coding");
-createRoot(document.querySelector("#root")).render(coding?<CodingDesk round={coding}/>:<Workspace />);
+createRoot(document.querySelector("#root")).render(coding?<CodingDesk round={coding}/>:<Account>{account=><Workspace account={account}/>}</Account>);

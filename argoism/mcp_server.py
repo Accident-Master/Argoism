@@ -158,6 +158,16 @@ def build_mcp(api, *, stata=False, mixed=False, team=False):
             endpoint = "/stata/preview" if action == "preview" else "/stata/runs"
             return api.request("POST", endpoint, request.model_dump(mode="json"), idempotency_key)
 
+    if os.environ.get("ARGOISM_V2_MCP")=="1" and not team:
+        @server.tool(annotations=READ_ONLY)
+        def research_status(run: str) -> dict:
+            """Inspect authorized frozen task graph, execution status and evidence hashes."""
+            return api.request("GET","/harness/"+path_id(run))
+
+        @server.tool(annotations=WRITE)
+        def research_dispatch(run: str,key: str) -> dict:
+            """Dispatch the bound human-approved plan once with an idempotency key."""
+            return api.request("POST","/harness",dict(action="dispatch",run=path_id(run),node="dispatch"),key)
     if os.environ.get("ARGOISM_V1_MCP")=="1":
         @server.tool(annotations=READ_ONLY)
         def study_evidence(project: str) -> dict:
@@ -170,6 +180,19 @@ def build_mcp(api, *, stata=False, mixed=False, team=False):
             """Propose a plan or execute exactly the human-approved item list once."""
             return api.request("POST","/studies/"+path_id(project),
                                dict(action=action,revision=revision,note=note,items=items),key)
+    if os.environ.get("ARGOISM_R3_MCP")=="1" and not team:
+        from argoism.r3_mcp_tools import register_r3_tools
+        register_r3_tools(server, api, path_id)
+    if os.environ.get("ARGOISM_R4_MCP")=="1" and not team:
+        from argoism.r4_mcp_tools import register_r4_tools
+        register_r4_tools(server, api, path_id)
+    if os.environ.get("ARGOISM_R5_MCP")=="1" and not team:
+        from argoism.r5_mcp_tools import register_r5_tools
+        if os.environ.get("ARGOISM_R3_MCP")!="1" and os.environ.get("ARGOISM_R4_MCP")!="1":
+            r5_server = MCPServer("Argoism R5 Pilot")
+            register_r5_tools(r5_server, api, path_id)
+            return r5_server
+        register_r5_tools(server, api, path_id)
     if team:
         from argoism.team_tools import register
         register(server,api)
@@ -177,7 +200,12 @@ def build_mcp(api, *, stata=False, mixed=False, team=False):
 
 
 def serve(url, *, stata=False, mixed=False, team=False):
-    build_mcp(LocalAPI(url, os.environ.get("ARGOISM_DELEGATE_TOKEN")), stata=stata or team,mixed=mixed or team,team=team).run(transport="stdio")
+    require_dlg = (
+        os.environ.get("ARGOISM_R3_MCP") != "1"
+        and os.environ.get("ARGOISM_R4_MCP") != "1"
+        and os.environ.get("ARGOISM_R5_MCP") != "1"
+    )
+    build_mcp(LocalAPI(url, os.environ.get("ARGOISM_DELEGATE_TOKEN"), require_delegate=require_dlg), stata=stata or team,mixed=mixed or team,team=team).run(transport="stdio")
 
 
 if __name__ == "__main__":

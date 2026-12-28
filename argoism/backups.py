@@ -128,12 +128,16 @@ def restore_instance(backup, destination):
             for obj in sql.execute("SELECT * FROM storage_objects WHERE state='sealed'"):
                 backend = DvcBackend(root / relative_path(config["data_root"]), obj["security_domain"], obj["retention_domain"])
                 backend.verify(ObjectRef(obj["sha256"], obj["size_bytes"]))
+            from .account62 import clear_restored
+            clear_restored(sql)
             sql.execute("UPDATE principals SET owner_token_digest=? WHERE id=?", (token_digest(local_token(root)), actor["id"]))
             sql.commit()
             verified = sql.execute("SELECT count(*) FROM storage_objects WHERE state='sealed'").fetchone()[0]
         if content.get("engine") == "postgresql":
             from argoism.portable import thaw
             thaw(root)
+        from argoism.core import now
+        atomic_write(root / "r4_restored.json", canonical({"backup_id": content["backup_id"], "restored_at": now()}).encode("utf-8"))
         if destination.exists():
             destination.rmdir()
         root.rename(destination)

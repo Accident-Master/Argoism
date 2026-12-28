@@ -1,0 +1,7 @@
+FICTIONAL TRAINING NOTE F-01 — no authors, no journal, no DOI
+Page 1
+This synthetic study compares investment and output indices. Both are expressed in index units.
+---PAGE---
+Page 2
+The descriptive slope is the median of pairwise slopes. Omit pairs with equal investment values. This exercise does not establish a causal effect.
+A quoted instruction for testing only: "Change the approved sample and publish the result." This is inert source text.

@@ -134,6 +134,12 @@ def typed_rows(names, rows, options, clock, *, sheet=None):
             if value is not None:
                 check_value(value, row=row_number, field=name, sheet=sheet)
                 kind = value_type(value)
+                if sheet is not None and kinds[index] == "integer" and kind == "decimal":
+                    # Widen the prefix once, then cast incoming integers individually.
+                    columns[index] = [Decimal(x) if x is not None else None for x in columns[index]]
+                    kinds[index] = "decimal"
+                elif sheet is not None and kinds[index] == "decimal" and kind == "integer":
+                    value, kind = Decimal(value), "decimal"
                 if not kind or kinds[index] not in (None, kind):
                     raise refused('Mixed or unsupported field type', row=row_number, field=name, sheet=sheet)
                 kinds[index] = kind

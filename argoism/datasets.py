@@ -118,58 +118,84 @@ def insert_snapshot(sql, backend, manifest, revision_id=None):
                      manifest.access_tier, manifest.synthetic, ts))
 
 
+def import_dataset_in_tx(sql, ledger, actor, key, request, *, before_publish=None, after_insert=None,
+                         journal_op="dataset.import", journal_payload=None, audit_action="dataset_imported"):
+    """Transactional D1 import helper shared by legacy /datasets/import and atomic R5 admitted imports."""
+    classification(request.access_tier)
+    if request.data_layer in ("D2", "D3"):
+        raise Problem(422, "LAYER_REQUIRES_CONSTRUCTION", "Use research construction or an authorized analysis view")
+    backend = for_actor(ledger, sql, actor)
+
+    def publish(operation):
+        upload, body = staged_file(sql, backend, actor, request.file_token)
+        if upload["synthetic"] != request.synthetic:
+            raise Problem(409, "CLASSIFICATION_MISMATCH", "Import classification must match the upload")
+        asset_type = Path(upload["logical_filename"]).suffix.lower().removeprefix(".")
+        if asset_type not in {"csv", "dta"}:
+            raise Problem(422, "FORMAT_PREVIEW_REQUIRED", "Preview and confirm this format before publishing")
+        dataset_id, snapshot_id = uid(), uid()
+        keys, columns = [], []
+        if asset_type == "csv":
+            if request.grain != "panel" or request.key_spec is None:
+                raise invalid("CSV requires panel grain and a key specification")
+            keys = request.key_spec.key_fields
+            if len(set(keys)) != len(keys):
+                raise invalid("Key fields must be unique")
+            names, rows = read_csv(body, keys)
+            columns = columns_for(dataset_id, names, rows, request.columns_meta)
+        elif request.grain != "opaque" or request.data_layer != "D0" or request.key_spec or request.columns_meta:
+            raise Problem(422, "FEATURE_DISABLED_IN_PHASE", "DTA supports D0 original registration only")
+
+        dict_hash = dictionary_hash(columns)
+        pre_obj = SnapshotFile(
+            logical_path=upload["logical_filename"],
+            object_id=stable_id(actor.namespace, "standard", upload["sha256"]),
+            sha256=upload["sha256"],
+            size_bytes=len(body),
+        )
+        if before_publish is not None:
+            before_publish(sql, actor, upload, body, pre_obj, dict_hash, len(columns))
+
+        obj = authority_file(actor, upload["logical_filename"], backend.seal(body))
+        register_object(sql, actor, obj)
+        manifest = Manifest(snapshot_id=snapshot_id, dataset_id=dataset_id, version=1, parent_id=None,
+                            data_layer=request.data_layer, synthetic=request.synthetic, grain=request.grain,
+                            key_fields=keys, files=[obj], columns=columns, dictionary_hash=dict_hash,
+                            source_refs=[Source(source_id=upload["file_token"], locator=upload["logical_filename"],
+                                                rights_note=request.source_note)])
+        manifest_hash = digest(manifest.model_dump(mode="json"))
+        ts = now()
+        sql.execute("INSERT INTO datasets VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                    (dataset_id, actor.id, actor.namespace, actor.namespace, actor.namespace, request.name,
+                     asset_type, request.data_layer, "A0", request.synthetic, request.grain, canonical(keys),
+                     "active", ts, ts))
+        insert_snapshot(sql, backend, manifest)
+        inserted = sql.execute("INSERT INTO dataset_heads VALUES (?,?,?,?) ON CONFLICT DO NOTHING",
+                               (dataset_id, snapshot_id, ts, ts)).rowcount
+        if inserted != 1:
+            raise Problem(409, "VERSION_CONFLICT", "The dataset already has a head")
+        consume(sql, request.file_token)
+        result = {"dataset_id": dataset_id, "snapshot_id": snapshot_id,
+                  "dictionary_hash": manifest.dictionary_hash, "manifest_hash": manifest_hash}
+        if after_insert is not None:
+            extra = after_insert(sql, actor, dataset_id, snapshot_id, manifest, manifest_hash)
+            if isinstance(extra, dict):
+                result.update(extra)
+        audit(sql, actor, audit_action, dataset_id, operation,
+              {"snapshot_id": snapshot_id, "data_sha256": obj.sha256})
+        return result
+
+    j_payload = journal_payload if journal_payload is not None else request.model_dump(mode="json")
+    return journal(sql, actor.id, journal_op, key, j_payload, publish)
+
+
 def import_dataset(ledger, authorization, key, request):
     classification(request.access_tier)
-    if request.data_layer in ("D2","D3"):
+    if request.data_layer in ("D2", "D3"):
         raise Problem(422, "LAYER_REQUIRES_CONSTRUCTION", "Use research construction or an authorized analysis view")
     with ledger.connection(write=True) as sql:
         actor = owner(identity(sql, authorization))
-        backend = for_actor(ledger, sql, actor)
-
-        def publish(operation):
-            upload, body = staged_file(sql, backend, actor, request.file_token)
-            if upload["synthetic"] != request.synthetic:
-                raise Problem(409, "CLASSIFICATION_MISMATCH", "Import classification must match the upload")
-            asset_type = Path(upload["logical_filename"]).suffix.lower().removeprefix(".")
-            if asset_type not in {"csv", "dta"}:
-                raise Problem(422, "FORMAT_PREVIEW_REQUIRED", "Preview and confirm this format before publishing")
-            dataset_id, snapshot_id = uid(), uid()
-            keys, columns = [], []
-            if asset_type == "csv":
-                if request.grain != "panel" or request.key_spec is None:
-                    raise invalid("CSV requires panel grain and a key specification")
-                keys = request.key_spec.key_fields
-                if len(set(keys)) != len(keys):
-                    raise invalid("Key fields must be unique")
-                names, rows = read_csv(body, keys)
-                columns = columns_for(dataset_id, names, rows, request.columns_meta)
-            elif request.grain != "opaque" or request.data_layer != "D0" or request.key_spec or request.columns_meta:
-                raise Problem(422, "FEATURE_DISABLED_IN_PHASE", "DTA supports D0 original registration only")
-
-            obj = authority_file(actor, upload["logical_filename"], backend.seal(body))
-            register_object(sql, actor, obj)
-            manifest = Manifest(snapshot_id=snapshot_id, dataset_id=dataset_id, version=1, parent_id=None,
-                                data_layer=request.data_layer, synthetic=request.synthetic, grain=request.grain,
-                                key_fields=keys, files=[obj], columns=columns, dictionary_hash=dictionary_hash(columns),
-                                source_refs=[Source(source_id=upload["file_token"], locator=upload["logical_filename"],
-                                                    rights_note=request.source_note)])
-            ts = now()
-            sql.execute("INSERT INTO datasets VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
-                        (dataset_id, actor.id, actor.namespace, actor.namespace, actor.namespace, request.name,
-                         asset_type, request.data_layer, "A0", request.synthetic, request.grain, canonical(keys),
-                         "active", ts, ts))
-            insert_snapshot(sql, backend, manifest)
-            inserted = sql.execute("INSERT INTO dataset_heads VALUES (?,?,?,?) ON CONFLICT DO NOTHING",
-                                   (dataset_id, snapshot_id, ts, ts)).rowcount
-            if inserted != 1:
-                raise Problem(409, "VERSION_CONFLICT", "The dataset already has a head")
-            consume(sql, request.file_token)
-            audit(sql, actor, "dataset_imported", dataset_id, operation,
-                  {"snapshot_id": snapshot_id, "data_sha256": obj.sha256})
-            return {"dataset_id": dataset_id, "snapshot_id": snapshot_id,
-                    "dictionary_hash": manifest.dictionary_hash, "manifest_hash": digest(manifest.model_dump(mode="json"))}
-
-        return journal(sql, actor.id, "dataset.import", key, request.model_dump(mode="json"), publish)
+        return import_dataset_in_tx(sql, ledger, actor, key, request)
 
 
 def load_snapshot(sql, actor, snapshot_id):

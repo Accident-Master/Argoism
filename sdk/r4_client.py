@@ -1,0 +1,56 @@
+"""Versioned R4 local SDK client. Uses a project/round-scoped R4 delegate token only (never Owner secret)."""
+from urllib.parse import urlsplit
+import uuid
+
+import requests
+
+
+class R4Client:
+    def __init__(self, base_url, delegate_token, round_id):
+        u = urlsplit(base_url)
+        if u.scheme != "http" or u.hostname != "127.0.0.1" or u.path.rstrip("/") != "/api/v1" or u.username or u.query or u.fragment:
+            raise ValueError("Expected loopback Argoism API URL (http://127.0.0.1:<port>/api/v1)")
+        if not delegate_token:
+            raise ValueError("R4 delegate token required")
+        self.round_id = str(uuid.UUID(round_id))
+        self.base = base_url.rstrip("/") + "/r4/delegate/rounds/" + self.round_id
+        self.http = requests.Session()
+        self.http.trust_env = False
+        self.http.headers.update(Authorization="Bearer " + delegate_token)
+
+    def status(self, after=0):
+        res = self.http.get(f"{self.base}?after={int(after)}", timeout=15, allow_redirects=False)
+        res.raise_for_status()
+        return res.json()
+
+    def claim(self, node="r4_review", idempotency_key=None):
+        res = self.http.post(
+            f"{self.base}/claim", json={"node": node},
+            headers={"Idempotency-Key": idempotency_key or str(uuid.uuid4())},
+            timeout=15, allow_redirects=False,
+        )
+        res.raise_for_status()
+        return res.json()
+
+    def submit_choice(self, node, tool, reason="", idempotency_key=None):
+        res = self.http.post(
+            f"{self.base}/submit", json={"node": node, "tool": tool, "reason": reason},
+            headers={"Idempotency-Key": idempotency_key or str(uuid.uuid4())},
+            timeout=15, allow_redirects=False,
+        )
+        res.raise_for_status()
+        return res.json()
+
+    def report(self):
+        res = self.http.get(f"{self.base}/report", timeout=15, allow_redirects=False)
+        res.raise_for_status()
+        return res.json()
+
+    def cancel(self, idempotency_key=None):
+        res = self.http.post(
+            f"{self.base}/cancel", json={},
+            headers={"Idempotency-Key": idempotency_key or str(uuid.uuid4())},
+            timeout=15, allow_redirects=False,
+        )
+        res.raise_for_status()
+        return res.json()

@@ -17,3 +17,6 @@ owner.token
 
 frontend/node_modules/
 frontend/dist/
+desktop_host/.vendor/
+desktop_host/bin/
+

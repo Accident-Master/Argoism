@@ -1,0 +1,23 @@
+{
+  "api": 2,
+  "id": "lab.skew",
+  "name": "极值中点与中位数之差",
+  "version": "1.0.0",
+  "dependencies": {
+    "metrics": "1"
+  },
+  "permissions": [
+    "scores.read"
+  ],
+  "tool": [
+    "min",
+    "max",
+    "midpoint",
+    "median",
+    "subtract"
+  ],
+  "input": "scores",
+  "output": "metrics",
+  "evidence": "sha256",
+  "view": "bars"
+}

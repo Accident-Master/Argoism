@@ -1,0 +1,128 @@
+/* Unified single 50px top bar: native WebView2 host uses app-region drag/no-drag + host caption buttons. */
+.v3 {
+  --rail: var(--chrome);
+  --top: 50px;
+  padding: 10px 10px 10px 0;
+  background: var(--rail);
+}
+.v3.is-native { grid-template-rows: var(--top) minmax(0, 1fr); padding-top: 0; }
+.v3.is-native > .sidebar { grid-column: 1; grid-row: 1 / span 2; }
+.v3.is-native > main { grid-column: 2; grid-row: 2; }
+.v3.is-native > .win-rail { grid-column: 2; grid-row: 1; display: flex; justify-content: flex-end; align-items: stretch; height: var(--top); margin-right: -10px; }
+.v3 main { scrollbar-color: transparent transparent; }
+.v3 main.is-scrolling { scrollbar-color: #8e9aa5 transparent; }
+.v3 > main { border: 1px solid var(--edge); border-radius: 22px; }
+.v3 > .sidebar { padding-top: 0; background: var(--rail); }
+.v3 .wordmark { flex: 0 0 var(--top); height: var(--top); padding: 0 2px; }
+.v3 .argo-logo { display: block; width: 124px; height: auto; min-width: 0; user-select: none; }
+.v3 .wordmark button { flex: 0 0 32px; min-height: 32px; justify-content: center; border-radius: 7px; }
+.v3 .wordmark button .argo-logo { width: 26px; }
+.v3.folded .wordmark > .argo-logo { display: none; }
+.v3 .quick { margin-top: 12px; }
+.v3 > main > .crumb {
+  height: var(--top);
+  background: var(--paper);
+  font-weight: 500;
+  gap: 10px;
+  border: 0;
+  padding-right: var(--pad);
+}
+.argo-native-host .v3 .wordmark,
+.argo-native-host .v3 > main > .crumb,
+.argo-native-host .v3 > .win-rail {
+  -webkit-app-region: drag;
+  app-region: drag;
+  user-select: none;
+}
+.argo-native-host .v3 :is(.wordmark, .crumb, .win-rail) :is(button, a, input, select, textarea, [tabindex], .win-controls) {
+  -webkit-app-region: no-drag;
+  app-region: no-drag;
+}
+.win-controls {
+  display: inline-flex;
+  align-items: stretch;
+  flex: 0 0 138px;
+  height: 100%;
+  margin-left: 4px;
+}
+.win-controls.is-inactive .win-btn { color: #7a808d; }
+.win-controls .win-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 46px;
+  width: 46px;
+  height: 100%;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
+  color: #191b20;
+  cursor: default;
+  transition: background-color 110ms ease, color 110ms ease;
+}
+.win-controls .win-btn:hover:not(:disabled) {
+  background: #e7eaf1;
+  border-color: transparent;
+  color: #191b20;
+}
+.win-controls .win-btn:active:not(:disabled) {
+  background: #dce1ec;
+}
+.win-controls .win-btn.is-close:hover:not(:disabled) {
+  background: #c42b1c;
+  color: #ffffff;
+}
+.win-controls .win-btn.is-close:active:not(:disabled) {
+  background: #a52417;
+  color: #ffffff;
+}
+.win-controls .win-btn:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: -3px;
+}
+@media (min-width:47.51rem) {
+  .v3 > main { box-shadow: inset 1px 0 var(--edge); }
+  .v3 > main > .crumb {
+    position: sticky; top: 0; z-index: 3;
+    box-shadow: inset 0 -1px var(--edge);
+  }
+  .v3 .wordmark { position: relative; }
+  .v3 .wordmark::after {
+    position: absolute; content: ""; height: 1px;
+    inset: auto -14px 0;
+    background: var(--edge);
+  }
+  .v3.folded .wordmark::after { inset: auto -12px 0; }
+}
+@media (max-width:47.5rem) {
+  .v3.folded .wordmark > .argo-logo { display: block; }
+  .v3 > .sidebar { padding: 0 12px 8px; }
+  .v3 > main > .crumb { border-block: 1px solid var(--edge); }
+  .argo-native-host .v3 .wordmark { padding-right: 138px; }
+  .argo-native-host .v3 > main > .crumb { -webkit-app-region: no-drag; app-region: no-drag; }
+}
+@media (display-mode: window-controls-overlay) {
+  .v3 {
+    --top: max(50px, calc(env(titlebar-area-y, 0px) + env(titlebar-area-height, 0px)));
+    --left-safe: env(titlebar-area-x, 0px);
+    --right-safe: max(0px, calc(100vw - var(--left-safe) - env(titlebar-area-width, 100vw)));
+  }
+  .v3 .wordmark, .v3 > main > .crumb {
+    -webkit-app-region: drag; app-region: drag; user-select: none;
+  }
+  .v3 :is(.wordmark, .crumb) :is(button, a, input, select, [tabindex]) {
+    -webkit-app-region: no-drag; app-region: no-drag;
+  }
+  .v3 .wordmark { padding-left: var(--left-safe); }
+  .v3 > main > .crumb { padding-right: calc(var(--pad) + var(--right-safe)); }
+  @media (max-width:47.5rem) {
+    .v3 .wordmark { padding-right: var(--right-safe); }
+    .v3 > main > .crumb { padding-right: var(--pad); -webkit-app-region: no-drag; app-region: no-drag; }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .win-controls .win-btn { transition: none; }
+}

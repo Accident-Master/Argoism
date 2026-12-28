@@ -387,6 +387,8 @@ def process(ledger,task,closing):
     with ledger.connection(write=True) as sql:
         actor=actor_for(sql,task["owner_id"])
         store=Records(sql,actor)
+        from .intent63 import locked
+        if locked(store):return
         plan=store.get(b["revision"],"v1_project")
         spec=plan["body"]["spec"]
         if stopped(sql,store,task):

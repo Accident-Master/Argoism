@@ -124,6 +124,9 @@ def submit_for(ledger, sql, actor, key, body, *, prepare_transform=None, stata=N
         entry = relative_path(body.entrypoint_script).as_posix()
         if entry not in source:
             raise Problem(422, "SCRIPT_NOT_ALLOWED", "Entrypoint must belong to the checkpoint")
+        if ledger.team:
+            from .team63 import enforce
+            enforce(sql,actor,body,source[entry])
         if not stata:
             validate_script(source[entry])
         identifier = stable_id(actor.id, "run.submit", key)
@@ -476,6 +479,12 @@ def worker(ledger):
                 if not candidate:
                     continue
                 with ledger.connection(write=True) as sql:
+                    if not ledger.team:
+                        from .intent63 import locked
+                        from .mixed_records import Records
+                        from .study_service import actor_for
+                        account=sql.execute("SELECT id FROM principals WHERE kind='owner' AND state='active'").fetchone()
+                        if account and locked(Records(sql,actor_for(sql,account[0]))):continue
                     ts = now()
                     row = sql.execute("""UPDATE runs SET state='running',started_at=?,updated_at=?
                                          WHERE id=? AND state='ready' RETURNING *""", (ts, ts, candidate[0])).fetchone()
@@ -566,6 +575,10 @@ def run_status(ledger, header, run_id, view):
                     safe["log"] = stream.read(16384).decode("utf-8", errors="replace")
             return safe
         if view == "results":
+            if ledger.team and actor.kind!="owner":
+                from .team63 import rule,team
+                policy=rule(team.task_for(sql,actor.id))
+                if policy and policy["results"]!="member":raise denied()
             info.update(read_run_result(ledger, sql, actor, run_id))
         return info
 

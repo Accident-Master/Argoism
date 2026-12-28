@@ -30,6 +30,9 @@ def identity(sql, header):
     row = sql.execute(
         "SELECT * FROM principals WHERE owner_token_digest=? AND kind='owner' AND state='active'", (digest,)
     ).fetchone()
+    from .account62 import bound,session_owner
+    if bound(sql):
+        row=session_owner(sql,digest)
     if row:
         return Actor(row["id"], "owner", row["namespace_id"])
     at = now()

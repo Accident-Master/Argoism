@@ -1,0 +1,13 @@
+{
+  "api": 3,
+  "name": "MissingSummary",
+  "version": "1.0",
+  "engine": "Python",
+  "description": "统计指定列在投影 CSV 中的有效观测数与缺失行数（SDK 3 隔离 Python 插件）",
+  "author": "Argoism 示例组",
+  "license": "本地虚构示例（MIT）",
+  "dependencies": ["CPython", "numpy", "scipy"],
+  "capabilities": ["prepare", "validate", "execute", "query", "cancel", "collect", "replay"],
+  "permissions": ["projection.read", "result.write"],
+  "adapter": "import csv, json\nwith open('../input.csv', encoding='utf8') as f:\n    rows = list(csv.DictReader(f))\ncol = PROGRAM.strip()\nnon_null = sum(1 for r in rows if r.get(col, '') != '')\nprint(json.dumps({'column': col, 'total': len(rows), 'non_null': non_null, 'missing': len(rows) - non_null}))\n"
+}

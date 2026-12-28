@@ -1,0 +1,147 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "schema",
+    "kind",
+    "mode"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "ai": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4000
+    },
+    "comparisons": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4000
+    },
+    "deviations": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4000
+    },
+    "df": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4000
+    },
+    "exposure": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4000
+    },
+    "failures": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4000
+    },
+    "generator": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4000
+    },
+    "identification": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4000
+    },
+    "keys": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4000
+    },
+    "limitations": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4000
+    },
+    "mcse": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4000
+    },
+    "missing": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4000
+    },
+    "model": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4000
+    },
+    "performance": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4000
+    },
+    "population": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4000
+    },
+    "proof_method": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4000
+    },
+    "robustness": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4000
+    },
+    "sample": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4000
+    },
+    "standard_errors": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4000
+    },
+    "streams": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4000
+    },
+    "summary": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4000
+    },
+    "theory": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4000
+    },
+    "variables": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4000
+    },
+    "schema": {
+      "const": "research.protocol.v1"
+    },
+    "kind": {
+      "enum": [
+        "empirical",
+        "simulation"
+      ]
+    },
+    "mode": {
+      "enum": [
+        "exploration",
+        "locked",
+        "rerun",
+        "replication"
+      ]
+    },
+    "require_proof": {
+      "type": "boolean"
+    }
+  }
+}
