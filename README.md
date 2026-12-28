@@ -9,9 +9,9 @@
 <strong>我们必须知道，我们必将知道</strong><br>
 <sub>— <a href="https://www.swr.de/swrkultur/wissen/archivradio/david-hilbert-1930-radioansprache-102.html">David Hilbert · 1930</a></sub></p>
 
-<p><code>R6.4-R1</code> &nbsp;·&nbsp; <code>Local-first</code> &nbsp;·&nbsp; <code>Model-agnostic</code> &nbsp;·&nbsp; <a href="LICENSE">MIT License</a></p>
+<p><code>R6.4-R1</code> &nbsp;·&nbsp; <code>Local-first</code> &nbsp;·&nbsp; <code>Model-agnostic</code> &nbsp;·&nbsp;</p>
 
-<p><a href="#快速上手">快速上手</a> &nbsp;·&nbsp; <a href="#核心能力">核心能力</a> &nbsp;·&nbsp; <a href="#开源生态与致谢">开源生态</a> &nbsp;·&nbsp; <a href="#发展路线">发展路线</a></p>
+<p><a href="#快速上手">快速上手</a> &nbsp;·&nbsp; <a href="#核心能力">核心能力</a> &nbsp;·&nbsp; <a href="#开源生态与致谢">开源生态</a> &nbsp;·&nbsp; <a href="#发展路线">发展路线</a> ·&nbsp; <a href="LICENSE">MIT License</a></p>
 
 </div>
 
